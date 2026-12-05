@@ -32,6 +32,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fade{animation:fi .9s ease both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+// Яндекс Метрика: впишите номер счётчика; пока 0, ничего не загружается
+const YM_ID = 0;
+if (YM_ID) {
+  (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+  k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+  (window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
+  ym(YM_ID,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+}
+function goal(name, params) { try { if (YM_ID && window.ym) ym(YM_ID, 'reachGoal', name, params); } catch (e) {} }
+</script>
 </head>
 <body>
 <style>
@@ -282,7 +293,7 @@ function intro() {
     + '<div class="fade" style="animation-delay:5.4s;margin-top:16px;text-align:center"><button class="go" id="b" style="min-width:200px">Жить</button></div>'
     + '<p class="note fade" style="animation-delay:5.8s;margin-top:18px;text-align:center">Художественная симуляция, около 6–7 минут. В истории встречаются утраты и расставания.</p>'
     + (location.hash === '#motifs' ? '<div class="fade" style="animation-delay:6.2s;margin-top:28px;text-align:center"><button class="lnk" id="lib">Библиотека мотивов · ' + M.length + '</button></div>' : '') + '</div>';
-  document.getElementById('b').onclick = () => go('birth');
+  document.getElementById('b').onclick = () => { goal('start'); go('birth'); };
   const lb = document.getElementById('lib'); if (lb) lb.onclick = () => go('lib');
 }
 function birth() {
@@ -336,6 +347,7 @@ const lastItem = x => {
   return '<span class="a">' + yrs(e.age) + '</span><span class="w">' + esc(R(e.m.last)) + '<span class="c">Тогда ты выбрал' + (life.g === 'f' ? 'а' : '') + ': «' + esc(R(e.m.o[c ?? 0])) + '»</span></span>';
 };
 function end() {
+  if (!S.fin) { S.fin = 1; goal('finale'); }
   drawThread('end');
   const g = life.g === 'f';
   scr.innerHTML = '<h1 class="big">Ты прожил' + (g ? 'а ' : ' ') + yrs(life.L) + '.</h1>'
@@ -415,6 +427,7 @@ function card() {
   const bodyText = t.slice(1).join('\n\n');
   // ссылка с текстом: в мессенджерах это одно сообщение с превью-картинкой и кликабельной ссылкой
   document.getElementById('sh').onclick = async () => {
+    goal('share', {how: 'link'});
     try {
       if (navigator.share) await navigator.share({title: 'One More Light', text: bodyText, url: SITE});
       else { await navigator.clipboard.writeText(shareText); st('Текст со ссылкой скопирован, его можно вставить куда угодно.'); }
@@ -422,6 +435,7 @@ function card() {
   };
   // картинка: текст со ссылкой заранее кладём в буфер, чтобы вставить его подписью
   document.getElementById('shi').onclick = async () => {
+    goal('share', {how: 'image'});
     try { navigator.clipboard && navigator.clipboard.writeText(shareText).catch(() => {}); } catch (e) {}
     try {
       const file = blob ? new File([blob], 'one-more-light.jpg', {type: 'image/jpeg'}) : null;
@@ -430,10 +444,11 @@ function card() {
     } catch (er) { if (er && er.name !== 'AbortError') st('Не получилось. Можно сохранить картинку.'); }
   };
   document.getElementById('dl').onclick = () => {
+    goal('share', {how: 'save'});
     if (!blob) { st('Картинка ещё собирается, нажмите через секунду.'); return; }
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'one-more-light.jpg'; document.body.appendChild(a); a.click(); a.remove(); st('Если картинка не скачалась, нажмите на неё и удерживайте.'); } catch (er) { st('Нажмите на картинку и удерживайте, чтобы сохранить.'); }
   };
-  document.getElementById('c').onclick = async () => { try { await navigator.clipboard.writeText(shareText); st('Скопировано.'); } catch (er) { st('Не получилось скопировать.'); } };
+  document.getElementById('c').onclick = async () => { goal('share', {how: 'copy'}); try { await navigator.clipboard.writeText(shareText); st('Скопировано.'); } catch (er) { st('Не получилось скопировать.'); } };
   document.getElementById('n').onclick = () => go('final');
 }
 function final() {
