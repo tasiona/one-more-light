@@ -299,7 +299,7 @@ function born() {
   drawThread('life');
   const fam = ['мама', 'папа', 'бабушка'].concat(life.sib ? [(life.sib.g === 'f' ? 'старшая сестра' : 'старший брат')] : []);
   scr.innerHTML = '<p class="txt">' + MON[life.bm] + '. ' + esc(life.city) + '. Тебя ждут ' + esc(fam.slice(0, -1).join(', ') + ' и ' + fam[fam.length - 1]) + '.</p>'
-    + '<p class="txt ms">Ничего из этого ты пока не помнишь.</p><button class="go" id="b">Дальше</button>';
+    + '<p class="txt ms">Ничего из этого ты сейчас не запомнишь. Но тебе будут рассказывать об этом потом.</p><button class="go" id="b">Дальше</button>';
   document.getElementById('b').onclick = () => go('life', {i: 0});
 }
 function ep() {
