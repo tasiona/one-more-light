@@ -239,13 +239,13 @@ const go = (screen, extra) => { Object.assign(S, extra || {}, {screen}); show();
 
 function intro() {
   drawThread('off');
-  scr.innerHTML = '<img class="cover fade" src="cover.jpg" alt="One More Light: одуванчик, семена улетают в ночное небо">' + '<div class="lines">' + ['В твоей жизни будет много первых разов.','Ты будешь ждать их, готовиться к ним, запоминать даты.','Но последних разов будет не меньше.','И почти ни об одном из них ты не узнаешь заранее.']
+  scr.innerHTML = '<img class="cover fade" src="cover.jpg" alt="One More Light: одуванчик, семена улетают в ночное небо. Последние разы случаются незаметно">' + '<div class="lines">' + ['В твоей жизни будет много первых разов.','Ты будешь ждать их, готовиться к ним, запоминать даты.','Но последних разов будет не меньше.','И почти ни об одном из них ты не узнаешь заранее.']
     .map((l, i) => '<p class="fade" style="animation-delay:' + (0.8 + i * 1.1) + 's">' + l + '</p>').join('') + '</div>'
-    + '<div class="fade" style="animation-delay:5.4s;margin-top:22px"><button class="go" id="b">Жить</button></div>'
-    + '<p class="note fade" style="animation-delay:5.8s;margin-top:18px">Художественная симуляция, около 6–7 минут. В истории встречаются утраты и расставания.</p>'
-    + '<div class="fade" style="animation-delay:6.2s;margin-top:28px"><button class="lnk" id="lib">Библиотека мотивов · ' + M.length + '</button></div>';
+    + '<div class="fade" style="animation-delay:5.4s;margin-top:22px;text-align:center"><button class="go" id="b" style="min-width:200px">Жить</button></div>'
+    + '<p class="note fade" style="animation-delay:5.8s;margin-top:18px;text-align:center">Художественная симуляция, около 6–7 минут. В истории встречаются утраты и расставания.</p>'
+    + (location.hash === '#motifs' ? '<div class="fade" style="animation-delay:6.2s;margin-top:28px;text-align:center"><button class="lnk" id="lib">Библиотека мотивов · ' + M.length + '</button></div>' : '');
   document.getElementById('b').onclick = () => go('birth');
-  document.getElementById('lib').onclick = () => go('lib');
+  const lb = document.getElementById('lib'); if (lb) lb.onclick = () => go('lib');
 }
 function birth() {
   scr.innerHTML = '<p class="txt">Ты родишься…</p><div class="opts">'
