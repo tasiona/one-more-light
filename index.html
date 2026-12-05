@@ -277,7 +277,7 @@ const go = (screen, extra) => { Object.assign(S, extra || {}, {screen}); show();
 function intro() {
   drawThread('off');
   scr.classList.add('top');
-  scr.innerHTML = '<div class="intro">' + '<img class="cover fade" id="cv" src="' + (tone === 'light' ? 'cover-light.jpg' : 'cover.jpg') + '" alt="One More Light: одуванчик, семена улетают в ночное небо. «Зорко одно лишь сердце. Самого главного глазами не увидишь». Антуан де Сент-Экзюпери, перевод Норы Галь">' + '<div class="lines">' + ['В твоей жизни будет много первых разов.','Ты будешь ждать их, готовиться к ним, запоминать даты.','Но последних разов будет не меньше.','И почти ни об одном из них ты не узнаешь заранее.']
+  scr.innerHTML = '<div class="intro">' + '<img class="cover fade" id="cv" src="' + (tone === 'light' ? 'cover-light.jpg' : 'cover.jpg') + '" alt="One More Light: одуванчик, семена улетают в ночное небо. «Зорко одно лишь сердце. Самого главного глазами не увидишь…»">' + '<div class="lines">' + ['В твоей жизни будет много первых разов.','Ты будешь ждать их, готовиться к ним, запоминать даты.','Но последних разов будет не меньше.','И почти ни об одном из них ты не узнаешь заранее.']
     .map((l, i) => '<p class="fade" style="animation-delay:' + (0.8 + i * 1.1) + 's">' + l + '</p>').join('') + '</div>'
     + '<div class="fade" style="animation-delay:5.4s;margin-top:16px;text-align:center"><button class="go" id="b" style="min-width:200px">Жить</button></div>'
     + '<p class="note fade" style="animation-delay:5.8s;margin-top:18px;text-align:center">Художественная симуляция, около 6–7 минут. В истории встречаются утраты и расставания.</p>'
