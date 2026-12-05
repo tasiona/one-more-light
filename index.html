@@ -58,6 +58,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #dand .sd{transition:opacity .4s}
 #dand .sd.gone{opacity:0}
 .fly{position:fixed;width:26px;height:34px;margin:-17px 0 0 -13px;pointer-events:none;z-index:2;color:var(--ink)}
+.epi{margin:0 0 30px;text-align:center}
+.epi blockquote{margin:0 0 8px;font-style:italic;font-size:clamp(18px,2.4vw,20px);line-height:1.5;color:var(--glow);text-wrap:balance}
+.epi figcaption{font:13px/1.4 system-ui,sans-serif;color:var(--mute)}
 .big{font-size:clamp(30px,6vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px;font-weight:400;text-wrap:balance}
 </style>
 <div class="ctrls"><button class="tone" id="tb">Светлая тема</button><button class="mus" id="mb" aria-label="Музыка">Музыка: вкл</button></div>
@@ -249,7 +252,7 @@ const go = (screen, extra) => { Object.assign(S, extra || {}, {screen}); show();
 
 function intro() {
   drawThread('off');
-  scr.innerHTML = '<img class="cover fade" id="cv" src="' + (tone === 'light' ? 'cover-light.jpg' : 'cover.jpg') + '" alt="One More Light: одуванчик, семена улетают в ночное небо. Последние разы случаются незаметно">' + '<div class="lines">' + ['В твоей жизни будет много первых разов.','Ты будешь ждать их, готовиться к ним, запоминать даты.','Но последних разов будет не меньше.','И почти ни об одном из них ты не узнаешь заранее.']
+  scr.innerHTML = '<img class="cover fade" id="cv" src="' + (tone === 'light' ? 'cover-light.jpg' : 'cover.jpg') + '" alt="One More Light: одуванчик, семена улетают в ночное небо. Последние разы случаются незаметно">' + '<figure class="epi fade" style="animation-delay:.4s"><blockquote>Зорко одно лишь сердце. Самого главного глазами не увидишь.</blockquote><figcaption>Антуан де Сент-Экзюпери, «Маленький принц», перевод Норы Галь</figcaption></figure>' + '<div class="lines">' + ['В твоей жизни будет много первых разов.','Ты будешь ждать их, готовиться к ним, запоминать даты.','Но последних разов будет не меньше.','И почти ни об одном из них ты не узнаешь заранее.']
     .map((l, i) => '<p class="fade" style="animation-delay:' + (0.8 + i * 1.1) + 's">' + l + '</p>').join('') + '</div>'
     + '<div class="fade" style="animation-delay:5.4s;margin-top:22px;text-align:center"><button class="go" id="b" style="min-width:200px">Жить</button></div>'
     + '<p class="note fade" style="animation-delay:5.8s;margin-top:18px;text-align:center">Художественная симуляция, около 6–7 минут. В истории встречаются утраты и расставания.</p>'
