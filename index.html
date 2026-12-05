@@ -110,7 +110,14 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const nm = (s, g) => { const [n, r, d, v, t] = s.split(':'); return {n, r, d, v, t, g}; };
 const MALE = ['Миша:Миши:Мише:Мишу:Мишей','Андрей:Андрея:Андрею:Андрея:Андреем','Дима:Димы:Диме:Диму:Димой','Костя:Кости:Косте:Костю:Костей','Артём:Артёма:Артёму:Артёма:Артёмом','Никита:Никиты:Никите:Никиту:Никитой','Егор:Егора:Егору:Егора:Егором','Ваня:Вани:Ване:Ваню:Ваней','Лёша:Лёши:Лёше:Лёшу:Лёшей','Гриша:Гриши:Грише:Гришу:Гришей','Тимур:Тимура:Тимуру:Тимура:Тимуром','Серёжа:Серёжи:Серёже:Серёжу:Серёжей'];
 const FEM = ['Маша:Маши:Маше:Машу:Машей','Аня:Ани:Ане:Аню:Аней','Катя:Кати:Кате:Катю:Катей','Лена:Лены:Лене:Лену:Леной','Оля:Оли:Оле:Олю:Олей','Настя:Насти:Насте:Настю:Настей','Соня:Сони:Соне:Соню:Соней','Вера:Веры:Вере:Веру:Верой','Даша:Даши:Даше:Дашу:Дашей','Полина:Полины:Полине:Полину:Полиной','Таня:Тани:Тане:Таню:Таней','Ира:Иры:Ире:Иру:Ирой'];
-const person = (g, used) => { let p; do { p = nm(pick(g === 'f' ? FEM : MALE), g); } while (used.has(p.n)); used.add(p.n); return p; };
+const ROLES = {
+  friend: {m: 'друг:друга:другу:друга:другом', f: 'подруга:подруги:подруге:подругу:подругой'},
+  friend2: {m: 'коллега:коллеги:коллеге:коллегу:коллегой', f: 'коллега:коллеги:коллеге:коллегу:коллегой'},
+  partner: {m: 'любимый:любимого:любимому:любимого:любимым', f: 'любимая:любимой:любимой:любимую:любимой'},
+  sib: {m: 'брат:брата:брату:брата:братом', f: 'сестра:сестры:сестре:сестру:сестрой'},
+  child: {m: 'сын:сына:сыну:сына:сыном', f: 'дочь:дочери:дочери:дочь:дочерью'}
+};
+const person = (g, role) => nm(ROLES[role][g], g);
 const CITIES = ['большом городе','небольшом городе','маленьком городке','посёлке','селе','деревне'];
 const MON = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const MONP = ['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
@@ -126,7 +133,7 @@ const wasAge = n => n === 1 ? 'Мне был год.' : (n % 10 === 1 && n !== 1
 // ── текст с подстановками ──
 let W = null;
 const R = s => s
-  .replace(/\{(child|partner|sib|friend2|friend)(?::([rdvt]))?\}/g, (_, k, c) => W[k] ? W[k][c || 'n'] : '')
+  .replace(/\{(child|partner|sib|friend2|friend)(?::([rdvt]))?\}/g, (_, k, c, off, str) => { const v = W[k] ? W[k][c || 'n'] : ''; return (off === 0 || /[.!?…«:]\s*$/.test(str.slice(Math.max(0, off - 3), off))) ? v.charAt(0).toUpperCase() + v.slice(1) : v; })
   .replace(/\{(?:(c|s|p|f|gc):)?([^{}|]*)\|([^{}]*)\}/g, (_, k, a, b) => {
     const who = k ? ({c: W.child, s: W.sib, p: W.partner, f: W.friend, gc: W.gc}[k] || {g: 'm'}) : W;
     return who.g === 'f' ? b : a;
@@ -141,13 +148,13 @@ function genLife(seed, g) {
   w.G = ri(12, 32);
   w.dadD = Math.min(ri(46, 74), L - 3);
   w.momD = Math.min(ri(52, 80), L - 2);
-  w.sib = rnd() < .7 ? person(rnd() < .5 ? 'm' : 'f', used) : null;
-  w.friend = person(g, used);
-  w.friend2 = person(g, used);
-  w.partner = person(g === 'f' ? 'm' : 'f', used);
+  w.sib = rnd() < .7 ? person(rnd() < .5 ? 'm' : 'f', 'sib') : null;
+  w.friend = person(g, 'friend');
+  w.friend2 = person(g, 'friend2');
+  w.partner = person(g === 'f' ? 'm' : 'f', 'partner');
   w.partner.P = ri(22, 31);
   w.partner.end = rnd() < .45 ? ri(66, L - 1) : L;
-  if (rnd() < .85) { w.child = person(rnd() < .5 ? 'm' : 'f', used); w.child.C = ri(26, 36); }
+  if (rnd() < .85) { w.child = person(rnd() < .5 ? 'm' : 'f', 'child'); w.child.C = ri(26, 36); }
   if (w.child) { const GC = w.child.C + ri(26, 32); if (GC + 4 < L) w.gc = {g: rnd() < .5 ? 'm' : 'f', GC}; }
 
   // окна мотивов
@@ -186,14 +193,14 @@ function genLife(seed, g) {
   ms(7, 'Первое сентября. Ты идёшь в первый класс с букетом, который больше тебя.');
   ms(w.G, '{SEASON} не стало бабушки.');
   ms(18, 'Ты уезжаешь из родительского дома. Сумка, коробка с книгами и ключ, который ты почему-то не отдаёшь.');
-  ms(w.partner.P, 'Ты знакомишься с {partner:t}. Сначала это совсем обычный вечер.');
-  if (w.child) ms(w.child.C, 'Рождается {c:сын|дочь}. Вы называете {c:его|её} {child:t}.');
+  ms(w.partner.P, 'Ты с кем-то знакомишься. Сначала это совсем обычный вечер.');
+  if (w.child) ms(w.child.C, 'Рождается {c:сын|дочь}.');
   ms(w.dadD, '{SEASON} не стало папы.');
   ms(w.momD, '{SEASON} не стало мамы.');
   if (w.gc) ms(w.gc.GC, '{child} звонит рано утром: у тебя родил{gc:ся внук|ась внучка}.');
   ms(63, 'Последний рабочий день. Ты уносишь домой кружку и кактус с подоконника.');
-  if (w.partner.end < L) ms(w.partner.end, '{SEASON} не стало {partner:r}.');
-  eps.sort((p, q) => p.age - q.age || p.mon - q.mon || (p.k === 'ms' ? -1 : 1));
+  if (w.partner.end < L) ms(w.partner.end, '{SEASON} не стало {p:мужа|жены}.');
+  eps.sort((p, q) => p.age - q.age || (p.k === 'ms' ? 0 : 1) - (q.k === 'ms' ? 0 : 1) || p.mon - q.mon);
   w.eps = eps;
   return w;
 }
@@ -250,7 +257,7 @@ function birth() {
 }
 function born() {
   drawThread('life');
-  const fam = ['мама', 'папа', 'бабушка'].concat(life.sib ? [(life.sib.g === 'f' ? 'старшая сестра ' : 'старший брат ') + life.sib.n] : []);
+  const fam = ['мама', 'папа', 'бабушка'].concat(life.sib ? [(life.sib.g === 'f' ? 'старшая сестра' : 'старший брат')] : []);
   scr.innerHTML = '<p class="txt">Ты рождаешься в ' + MONP[life.bm] + ', в ' + esc(life.city) + '. Тебя ждут ' + esc(fam.slice(0, -1).join(', ') + ' и ' + fam[fam.length - 1]) + '.</p>'
     + '<p class="txt ms">Ничего из этого ты пока не помнишь.</p><button class="go" id="b">Дальше</button>';
   document.getElementById('b').onclick = () => go('life', {i: 0});
@@ -387,14 +394,14 @@ const CATS = [...new Set(M.map(m => m.cat))];
 const NEED = {gran: 'пока жива бабушка', mom: 'пока жива мама', dad: 'пока жив папа', sib: 'если есть брат или сестра', partner: 'пока жив партнёр', child: 'если есть ребёнок', gc: 'если есть внук или внучка'};
 function lib() {
   drawThread('off');
-  const prev = W; W = {g: 'f', child: nm(MALE[4], 'm'), partner: nm(MALE[0], 'm'), sib: nm(MALE[1], 'm'), friend: nm(FEM[0], 'f'), friend2: nm(FEM[2], 'f'), gc: {g: 'f'}};
+  const prev = W; W = {g: 'f', child: person('m', 'child'), partner: person('m', 'partner'), sib: person('m', 'sib'), friend: person('f', 'friend'), friend2: person('f', 'friend2'), gc: {g: 'f'}};
   const cur = S.cat || 'Все';
   const list = M.filter(m => cur === 'Все' || m.cat === cur);
   const win = m => (m.rel === 'p' ? 'лет вместе с партнёром: ' : m.need === 'child' ? 'возраст ребёнка: ' : m.need === 'gc' ? 'возраст внука: ' : 'возраст: ') + m.from + '–' + (m.to >= 99 ? 'конец жизни' : m.to) + (m.need && NEED[m.need] ? ' · ' + NEED[m.need] : '');
   scr.style.justifyContent = 'flex-start';
   scr.innerHTML = '<div class="lib"><div class="libhead"><div class="row" style="justify-content:space-between"><button class="lnk" id="back">← К началу</button><button class="lnk" id="cp">Скопировать всё как Markdown</button></div>'
     + '<div class="chips">' + ['Все'].concat(CATS).map(c => '<button class="chip" aria-pressed="' + (c === cur) + '" data-c="' + esc(c) + '">' + esc(c) + ' ' + (c === 'Все' ? M.length : M.filter(m => m.cat === c).length) + '</button>').join('') + '</div></div>'
-    + '<p class="note">Пример подстановок: игрок — девочка, ребёнок Артём, партнёр Миша. Каждый мотив повторяется 2–3 раза за жизнь; последний показ попадает в финал.</p>'
+    + '<p class="note">Пример подстановок: игрок — девочка, у неё сын, брат и подруга. Каждый мотив повторяется 2–3 раза за жизнь; последний показ попадает в финал.</p>'
     + list.map(m => '<div class="mo"><h4>' + esc(R(m.last)) + '</h4><p class="w">' + esc(m.cat) + ' · ' + esc(win(m)) + '</p><ol>' + m.t.map(t => '<li>' + esc(R(t)) + '</li>').join('') + '</ol>'
       + '<p class="o">Выборы: ' + m.o.map(o => '«' + esc(R(o)) + '»').join(' · ') + '</p><p class="b">Возвращение: ' + esc(R(m.back)) + '</p></div>').join('') + '</div>';
   const md = CATS.map(c => '## ' + c + '\n\n' + M.filter(m => m.cat === c).map(m => '### ' + R(m.last) + '\n_' + win(m) + '_\n\n' + m.t.map((t, i) => (i + 1) + '. ' + R(t)).join('\n') + '\n\nВыборы: ' + m.o.map(o => '«' + R(o) + '»').join(' · ') + '\n\nКарточка: ' + R(m.card) + '\n\nВозвращение: ' + R(m.back)).join('\n\n')).join('\n\n');
