@@ -448,7 +448,7 @@ function card() {
   document.getElementById('sh').onclick = async () => {
     goal('share', {how: 'link'});
     try {
-      if (navigator.share) await navigator.share({title: 'One More Light', text: bodyText, url: SITE});
+      if (navigator.share) await navigator.share({text: shareText}); // ссылка внутри текста: так мессенджеры не теряют подпись и всё равно строят превью
       else { await navigator.clipboard.writeText(shareText); st('Текст со ссылкой скопирован, его можно вставить куда угодно.'); }
     } catch (er) { if (er && er.name !== 'AbortError') st('Поделиться не получилось. Можно скопировать текст.'); }
   };
