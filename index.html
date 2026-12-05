@@ -180,8 +180,8 @@ function genLife(seed, g) {
   w.rural = w.city === 'Село' || w.city === 'Деревня';
   w.moved = w.rural && rnd() < .7;
   w.G = ri(12, 32);
-  w.dadD = Math.min(ri(46, 74), L - 3);
-  w.momD = Math.min(ri(52, 80), L - 2);
+  w.dadD = Math.min(ri(40, 60), L - 3);
+  w.momD = Math.min(ri(45, 62), L - 2);
   w.sib = rnd() < .7 ? person(rnd() < .5 ? 'm' : 'f', 'sib') : null;
   w.friend = person(g, 'friend');
   w.friend2 = person(g, 'friend2');
