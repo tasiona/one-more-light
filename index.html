@@ -106,6 +106,8 @@ textarea:focus{outline:none;border-color:var(--acc)}
 .note{font:13px/1.45 system-ui,sans-serif;color:var(--mute);margin:10px 0 0}
 .blackout{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 3s;display:grid;place-items:center}
 .blackout.on{opacity:1;pointer-events:auto}
+.bye{margin:0;font:14px/1.5 system-ui,sans-serif;color:#8d97a8;opacity:0;transition:opacity 3s}
+.bye.on{opacity:.55}
 </style>
 
 <style>
@@ -432,9 +434,15 @@ function final() {
   scr.innerHTML = '<div class="lines">' + ['Эта жизнь была вымышленной.', 'Твоя настоящая жизнь продолжается.', 'И сегодня в ней тоже происходит что-то, чего однажды больше не будет.']
     .map((l, i) => '<p class="fade" style="animation-delay:' + (i * 1.6) + 's">' + l + '</p>').join('') + '</div>'
     + '<div class="fade" style="animation-delay:5.4s;margin-top:22px"><button class="go" id="b">Вернуться к своей жизни</button></div>'
-    + '<div class="blackout" id="bo"><button class="lnk" id="again" style="opacity:0;transition:opacity 2s 6s">прототип: прожить другую жизнь</button></div>';
-  document.getElementById('b').onclick = () => { const bo = document.getElementById('bo'); bo.classList.add('on'); fadeTo(0, 3500); document.getElementById('again').style.opacity = .5; };
-  document.getElementById('again').onclick = () => { life = null; ramp(muted ? 0 : VOL, 3000); go('intro'); };
+    + '<div class="blackout" id="bo"><p class="bye" id="bye">Эту вкладку можно закрыть.</p></div>';
+  document.getElementById('b').onclick = () => {
+    ended = true;
+    document.getElementById('bo').classList.add('on');
+    document.querySelector('.ctrls').style.display = 'none';
+    fadeTo(0, 3500);
+    setTimeout(() => { try { window.close(); } catch (e) {} }, 3800);
+    setTimeout(() => { document.getElementById('bye').classList.add('on'); }, 5200);
+  };
 }
 
 // ── библиотека мотивов ──
@@ -462,13 +470,13 @@ function lib() {
 // ── музыка: тихо на фоне. Громкость заложена в сам файл, поэтому работает и на iPhone ──
 const mb = document.getElementById('mb');
 const mu = new Audio('music.mp3'); mu.loop = true; mu.preload = 'auto'; mu.setAttribute('playsinline', '');
-let muted = false, fadeT = null;
+let muted = false, fadeT = null, ended = false;
 try { muted = localStorage.getItem('omt-muted') === '1'; } catch (e) {}
 const label = t => { mb.textContent = t; mb.classList.add('on'); };
 mu.addEventListener('playing', () => label('Музыка: вкл'));
 mu.addEventListener('error', () => label('Музыка не загрузилась'));
 function play() {
-  if (muted || !mu.paused) return;
+  if (muted || ended || !mu.paused) return;
   mu.volume = 1;
   const p = mu.play();
   if (p && p.catch) p.catch(() => label('Включить музыку'));
