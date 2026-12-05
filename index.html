@@ -11,7 +11,8 @@
    COLOUR  ночной синий цианотипии, бумажная белизна текста, тёплый свет для памяти
    TYPE    Georgia для текста жизни, системный шрифт для подписей и кнопок
    LAYOUT  одна колонка до 640px; на телефоне то же самое, нить остаётся наверху */
-:root{color-scheme:dark;--bg:#0e1b34;--ink:#f1ece0;--mute:#9eabc3;--line:#263a5c;--edge:#34496f;--acc:#ebe5d6;--glow:#f6e7c8;--card:#16264a}
+:root{color-scheme:dark;--bg:#0e1b34;--ink:#f1ece0;--mute:#9eabc3;--line:#263a5c;--edge:#34496f;--acc:#ebe5d6;--glow:#f6e7c8;--card:#16264a;--btnInk:#0e1b34;--hov:#20345c;--act:#294068;--ring:#9eabc3;--glass:rgba(14,27,52,.72);--dand:.5}
+html[data-tone=light]{color-scheme:light;--bg:#f4ede0;--ink:#15233f;--mute:#5f6b80;--line:#dccfb9;--edge:#cdbfa6;--acc:#15233f;--glow:#9b5a28;--card:#ece3d3;--btnInk:#f4ede0;--hov:#e3d7c2;--act:#d8c9b0;--ring:#15233f;--glass:rgba(244,237,224,.85);--dand:.62}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.62 Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -24,7 +25,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </head>
 <body>
 <style>
-#app{min-height:100%;max-width:640px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column}
+#app{min-height:100%;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 58px) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column}
 .thread{position:relative;height:46px;margin:6px 0 26px;transition:opacity 1s}
 .thread .ln{position:absolute;left:0;right:0;top:20px;height:1px;background:linear-gradient(90deg,var(--line),var(--line) 70%,transparent)}
 .thread .lived{position:absolute;left:0;top:20px;height:1px;background:var(--mute);transition:width .8s}
@@ -39,19 +40,28 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ms{font-style:italic;color:var(--ink);opacity:.86}
 .opts{display:grid;gap:10px}
 .opt{display:block;width:100%;text-align:left;font:16px/1.4 system-ui,sans-serif;padding:14px 18px;min-height:52px;border:1px solid var(--edge);background:var(--card);border-radius:8px;transition:border-color .2s,background .2s}
-.opt:hover,.opt:focus-visible{background:#20345c;outline:2px solid #9eabc3}
-.opt:active{background:#294068}
-.go{display:inline-block;margin-top:6px;font:500 16px/1 system-ui,sans-serif;padding:16px 30px;border-radius:8px;border:0;background:var(--acc);color:#0e1b34;min-height:48px}
-.go:hover,.go:focus-visible{background:#fffaf0;outline:2px solid #9eabc3}
+.opt:hover,.opt:focus-visible{background:var(--hov);outline:2px solid var(--ring)}
+.opt:active{background:var(--act)}
+.go{display:inline-block;margin-top:6px;font:500 16px/1 system-ui,sans-serif;padding:16px 30px;border-radius:8px;border:0;background:var(--acc);color:var(--btnInk);min-height:48px}
+.go:hover,.go:focus-visible{background:color-mix(in srgb,var(--acc) 86%,var(--bg));outline:2px solid var(--ring)}
 .lnk{background:none;border:0;color:var(--mute);font:14px/1.4 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:10px 0;min-height:44px}
 .lines p{margin:0 0 14px;font-size:clamp(19px,2.6vw,22px)}
 .center{text-align:center}
 .cover{display:block;width:100%;max-width:440px;margin:0 auto 26px;aspect-ratio:1;object-fit:cover;filter:drop-shadow(0 26px 40px rgba(0,0,0,.45))}
-.mus{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:5;background:rgba(14,27,52,.7);border:1px solid var(--edge);border-radius:999px;color:var(--mute);font:13px/1 system-ui,sans-serif;padding:10px 14px;min-height:40px;opacity:0;transition:opacity .6s}
-.mus.on{opacity:1}
+.ctrls{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:5;display:flex;gap:8px}
+.tone{background:var(--glass);border:1px solid var(--edge);border-radius:999px;color:var(--mute);font:13px/1 system-ui,sans-serif;padding:10px 14px;min-height:40px}
+.mus{display:none;background:var(--glass);border:1px solid var(--edge);border-radius:999px;color:var(--mute);font:13px/1 system-ui,sans-serif;padding:10px 14px;min-height:40px;opacity:0;transition:opacity .6s}
+.mus.on{display:inline-block;opacity:1}
+#app{position:relative;z-index:1}
+#dand{position:fixed;left:0;bottom:0;width:clamp(110px,22vw,190px);aspect-ratio:200/290;color:var(--ink);opacity:var(--dand);pointer-events:none;z-index:0;transition:opacity 1s}
+#dand svg{width:100%;height:100%;display:block}
+#dand .sd{transition:opacity .4s}
+#dand .sd.gone{opacity:0}
+.fly{position:fixed;width:26px;height:34px;margin:-17px 0 0 -13px;pointer-events:none;z-index:2;color:var(--ink)}
 .big{font-size:clamp(30px,6vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px;font-weight:400;text-wrap:balance}
 </style>
-<button class="mus" id="mb" aria-label="Музыка">Музыка: вкл</button>
+<div class="ctrls"><button class="tone" id="tb">Светлая тема</button><button class="mus" id="mb" aria-label="Музыка">Музыка: вкл</button></div>
+<div id="dand" aria-hidden="true"></div>
 <div id="app">
   <div class="thread hide" id="thread" aria-hidden="true"></div>
   <main id="scr" aria-live="polite"></main>
@@ -83,7 +93,7 @@ textarea:focus{outline:none;border-color:var(--acc)}
 .lib h2{font:500 22px/1.2 system-ui,sans-serif;margin:34px 0 4px}
 .lib .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
 .chip{font:14px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;min-height:40px}
-.chip[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#0e1b34}
+.chip[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:var(--btnInk)}
 .mo{border-top:1px solid var(--line);padding:18px 0}
 .mo h4{margin:0 0 6px;font:500 17px/1.4 Georgia,serif}
 .mo .w{font:13px/1.4 system-ui,sans-serif;color:var(--mute);margin:0 0 10px}
@@ -233,13 +243,13 @@ function drawThread(mode) {
 function show() {
   const f = {intro, birth, born, life: ep, end, pick: pickDay, ret, why, card, final, lib}[S.screen];
   scr.className = ''; void scr.offsetWidth; scr.className = 'fade';
-  f(); window.scrollTo(0, 0);
+  f(); window.scrollTo(0, 0); updDand(true);
 }
 const go = (screen, extra) => { Object.assign(S, extra || {}, {screen}); show(); };
 
 function intro() {
   drawThread('off');
-  scr.innerHTML = '<img class="cover fade" src="cover.jpg" alt="One More Light: одуванчик, семена улетают в ночное небо. Последние разы случаются незаметно">' + '<div class="lines">' + ['В твоей жизни будет много первых разов.','Ты будешь ждать их, готовиться к ним, запоминать даты.','Но последних разов будет не меньше.','И почти ни об одном из них ты не узнаешь заранее.']
+  scr.innerHTML = '<img class="cover fade" id="cv" src="' + (tone === 'light' ? 'cover-light.jpg' : 'cover.jpg') + '" alt="One More Light: одуванчик, семена улетают в ночное небо. Последние разы случаются незаметно">' + '<div class="lines">' + ['В твоей жизни будет много первых разов.','Ты будешь ждать их, готовиться к ним, запоминать даты.','Но последних разов будет не меньше.','И почти ни об одном из них ты не узнаешь заранее.']
     .map((l, i) => '<p class="fade" style="animation-delay:' + (0.8 + i * 1.1) + 's">' + l + '</p>').join('') + '</div>'
     + '<div class="fade" style="animation-delay:5.4s;margin-top:22px;text-align:center"><button class="go" id="b" style="min-width:200px">Жить</button></div>'
     + '<p class="note fade" style="animation-delay:5.8s;margin-top:18px;text-align:center">Художественная симуляция, около 6–7 минут. В истории встречаются утраты и расставания.</p>'
@@ -451,6 +461,71 @@ document.addEventListener('keydown', ev => {
   const n = +ev.key; const b = scr.querySelectorAll('.opt')[n - 1];
   if (b) b.click(); else if (ev.key === 'Enter') document.getElementById('b')?.click();
 });
+
+// ── тема: тёмная или молочная ──
+let tone = 'dark';
+try { tone = localStorage.getItem('omt-tone') || 'dark'; } catch (e) {}
+const tb = document.getElementById('tb');
+function applyTone() {
+  document.documentElement.dataset.tone = tone;
+  tb.textContent = tone === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+  const c = document.getElementById('cv'); if (c) c.src = tone === 'light' ? 'cover-light.jpg' : 'cover.jpg';
+}
+tb.onclick = ev => { ev.stopPropagation(); tone = tone === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('omt-tone', tone); } catch (e) {} applyTone(); };
+applyTone();
+
+// ── одуванчики: с каждым шагом жизни семена отрываются и улетают ──
+const dand = document.getElementById('dand');
+const HEADS = [{x: 62, y: 112, r: 36, n: 30, sx: 74, bend: -18}, {x: 128, y: 160, r: 27, n: 22, sx: 122, bend: 14}, {x: 30, y: 196, r: 20, n: 16, sx: 40, bend: -8}];
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seeds = [], shown = 0;
+(function buildDand() {
+  let h = '<svg viewBox="0 0 200 290"><g fill="none" stroke="currentColor" stroke-linecap="round">';
+  for (const d of HEADS) h += '<path d="M' + d.sx + ' 290 Q' + (d.x + d.bend) + ' ' + (d.y + (290 - d.y) / 2) + ' ' + d.x + ' ' + (d.y + d.r * .2) + '" stroke-width="2"/>';
+  for (let k = 0; k < 9; k++) { const gx = 6 + k * 15, gh = 18 + (k * 37 % 22); h += '<path d="M' + gx + ' 290 q' + (k % 2 ? 6 : -6) + ' ' + (-gh / 2) + ' ' + (k % 2 ? 3 : -3) + ' ' + (-gh) + '" stroke-width="1.4" opacity=".7"/>'; }
+  h += '</g>';
+  let id = 0;
+  HEADS.forEach((d, hi) => {
+    for (let k = 0; k < d.n; k++) {
+      const a = (360 / d.n) * k + (hi * 7), L = d.r * (.78 + ((k * 53) % 17) / 80);
+      let fan = ''; for (let j = -3; j <= 3; j++) { const t = j * 0.32; fan += '<line x1="0" y1="0" x2="' + (Math.sin(t) * d.r * .26).toFixed(1) + '" y2="' + (-Math.cos(t) * d.r * .26).toFixed(1) + '"/>'; }
+      h += '<g class="sd" data-i="' + (id++) + '" transform="translate(' + d.x + ' ' + d.y + ') rotate(' + a + ')"><g stroke="currentColor" stroke-width=".9" stroke-linecap="round"><line x1="0" y1="-2" x2="0" y2="' + (-L).toFixed(1) + '"/><g transform="translate(0 ' + (-L).toFixed(1) + ')">' + fan + '<circle class="tip" r="1" fill="currentColor"/></g></g></g>';
+    }
+    h += '<circle cx="' + d.x + '" cy="' + d.y + '" r="' + (d.r * .17).toFixed(1) + '" fill="currentColor"/>';
+  });
+  dand.innerHTML = h + '</svg>';
+  seeds = [...dand.querySelectorAll('.sd')];
+  // порядок, в котором семена улетают: перемешан, но одинаков для всех
+  let q = 7; seeds.sort(() => ((q = q * 16807 % 2147483647) / 2147483647) - .5);
+  shown = seeds.length;
+})();
+const FLY = '<svg viewBox="-13 -30 26 34" width="26" height="34"><g stroke="currentColor" stroke-width="1" stroke-linecap="round" fill="none"><line x1="0" y1="4" x2="0" y2="-14"/><line x1="0" y1="-14" x2="-8" y2="-24"/><line x1="0" y1="-14" x2="-4" y2="-27"/><line x1="0" y1="-14" x2="0" y2="-28"/><line x1="0" y1="-14" x2="4" y2="-27"/><line x1="0" y1="-14" x2="8" y2="-24"/></g></svg>';
+function flyAway(el, delay) {
+  const tip = el.querySelector('.tip'); if (!tip || reduce || !document.body.animate) return;
+  const r = tip.getBoundingClientRect();
+  const f = document.createElement('div'); f.className = 'fly'; f.innerHTML = FLY;
+  f.style.left = r.left + 'px'; f.style.top = r.top + 'px'; f.style.opacity = 0;
+  document.body.appendChild(f);
+  const dx = 160 + Math.random() * innerWidth * .8, dy = -(120 + Math.random() * innerHeight * .7), rot = (Math.random() - .5) * 160;
+  const an = f.animate([
+    {transform: 'translate(0,0) rotate(0deg)', opacity: 0},
+    {transform: 'translate(' + dx * .25 + 'px,' + (dy * .3 - 20) + 'px) rotate(' + rot * .3 + 'deg)', opacity: .9, offset: .2},
+    {transform: 'translate(' + dx * .6 + 'px,' + (dy * .55) + 'px) rotate(' + rot * .7 + 'deg)', opacity: .7, offset: .6},
+    {transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot + 'deg)', opacity: 0}
+  ], {duration: 5200 + Math.random() * 2600, delay, easing: 'cubic-bezier(.3,.1,.4,1)', fill: 'both'});
+  an.onfinish = () => f.remove();
+}
+function updDand(animate) {
+  if (S.screen === 'lib') { dand.style.opacity = 0; return; }
+  dand.style.opacity = '';
+  const total = seeds.length;
+  let target = total;
+  if (S.screen === 'life' && life) target = Math.round(total * (1 - Math.min(1, S.i / life.eps.length)));
+  else if (['end', 'pick', 'ret', 'why', 'card', 'final'].includes(S.screen)) target = 0;
+  if (target > shown) { seeds.forEach(el => el.classList.remove('gone')); shown = total; }
+  let k = 0;
+  while (shown > target) { const el = seeds[total - shown]; if (animate) flyAway(el, k++ * 260); el.classList.add('gone'); shown--; }
+}
 
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
