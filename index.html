@@ -109,6 +109,7 @@ html[data-tone=light] .cover{filter:none}
 textarea{width:100%;min-height:120px;font:16px/1.5 Georgia,serif;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:14px 16px;margin:0 0 16px;resize:vertical}
 textarea:focus{outline:none;border-color:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.row.c{justify-content:center}.c{text-align:center}.row.c .go{min-width:min(100%,250px)}
 .share{background:#f1ece0;color:#13213d;border-radius:4px;padding:34px 30px;margin:0 0 24px;box-shadow:0 30px 60px -30px #000}
 .share h3{font:500 13px/1 system-ui,sans-serif;letter-spacing:.08em;margin:0 0 26px;color:#4c5f80}
 .share p{margin:0 0 14px;font-size:19px;line-height:1.5}
@@ -366,7 +367,7 @@ function end() {
     + '<p class="meta"><span>Твои последние разы</span></p>'
     + '<ul class="lasts">' + S.lasts.map((x, j) => '<li class="fade" style="animation-delay:' + (.6 + j * .9) + 's">' + lastItem(x) + '</li>').join('') + '</ul>'
     + '<p class="txt ms fade" style="animation-delay:' + (1 + S.lasts.length * .9) + 's">В те дни ты ещё не знал' + (g ? 'а' : '') + ', что они были последними.</p>'
-    + '<div class="fade" style="animation-delay:' + (2 + S.lasts.length * .9) + 's"><button class="go" id="b">Вернуться в один день</button></div>';
+    + '<div class="fade" style="animation-delay:' + (2 + S.lasts.length * .9) + 's" class="c"><button class="go" id="b">Вернуться в один день</button></div>';
   document.getElementById('b').onclick = () => go('pick');
 }
 function pickDay() {
@@ -381,12 +382,12 @@ function ret() {
   const lines = [R(e.m.t[e.ti])].concat(R(e.m.back).match(/[^.!?…]+[.!?…»]+/g) || [R(e.m.back)]);
   scr.innerHTML = '<div class="meta"><span>' + MON[e.mon] + ' · ' + yrs(e.age) + '</span><span></span></div><div class="lines">'
     + lines.map((l, i) => '<p class="fade" style="animation-delay:' + (i * 2.6) + 's;animation-duration:2s">' + esc(l.trim()) + '</p>').join('') + '</div>'
-    + '<div class="fade" style="animation-delay:' + (lines.length * 2.6 + 1.5) + 's;margin-top:26px"><button class="go" id="b">Побыть здесь ещё немного</button></div>';
+    + '<div class="fade" style="animation-delay:' + (lines.length * 2.6 + 1.5) + 's;margin-top:26px" class="c"><button class="go" id="b">Побыть здесь ещё немного</button></div>';
   document.getElementById('b').onclick = () => go('why');
 }
 function why() {
   scr.innerHTML = '<h1 class="big">Почему именно этот день?</h1><label for="w" class="note" style="display:block;margin-bottom:10px">Можно ответить, а можно промолчать.</label><textarea id="w"></textarea>'
-    + '<div class="row"><button class="go" id="s">Сохранить для себя</button><button class="lnk" id="n">Не отвечать</button></div>'
+    + '<div class="row c"><button class="go" id="s">Сохранить для себя</button><button class="lnk" id="n">Не отвечать</button></div>'
     + '<p class="note">В прототипе ответ остаётся только в этом браузере. Анонимная публикация в общий архив появится позже.</p>';
   document.getElementById('s').onclick = () => { const v = document.getElementById('w').value.trim(); if (v) { try { const a = JSON.parse(localStorage.getItem('lt-why') || '[]'); a.push({d: new Date().toLocaleDateString('ru-RU'), t: v}); localStorage.setItem('lt-why', JSON.stringify(a)); } catch (e) {} } go('card'); };
   document.getElementById('n').onclick = () => go('card');
@@ -400,9 +401,9 @@ function card() {
   const t = ['ONE MORE LIGHT', 'Из ' + days.toLocaleString('ru-RU') + (days % 10 === 1 && days % 100 !== 11 ? ' прожитого дня' : ' прожитых дней') + ' я решил' + (g ? 'а' : '') + ' вернуться в один.', wasAge(e.age) + ' ' + R(e.m.card), 'А в какой день вернулся бы ты?'];
   const shareText = t.slice(1).join('\n\n') + '\n\n' + SITE;
   scr.innerHTML = '<img class="cardimg" id="ci" alt="Карточка One More Light: ' + esc(t[2]) + '">'
-    + '<div class="row"><button class="go" id="sh">Поделиться</button><button class="go" id="shi">Отправить картинку</button></div>'
-    + '<div class="row"><button class="lnk" id="dl">Сохранить картинку</button><button class="lnk" id="c">Скопировать текст</button></div>'
-    + '<p class="note" id="st"></p><div style="margin-top:18px"><button class="go" id="n">Дальше</button></div>';
+    + '<div class="row c"><button class="go" id="sh">Поделиться</button><button class="go" id="shi">Отправить картинку</button></div>'
+    + '<div class="row c"><button class="lnk" id="dl">Сохранить картинку</button><button class="lnk" id="c">Скопировать текст</button></div>'
+    + '<p class="note c" id="st"></p><div style="margin-top:18px" class="c"><button class="go" id="n">Дальше</button></div>';
   const st = m => { document.getElementById('st').textContent = m; };
   let blob = null;
   const im = new Image();
@@ -474,7 +475,7 @@ function final() {
   thr.classList.add('hide');
   scr.innerHTML = '<div class="lines">' + ['Эта жизнь была вымышленной.', 'Твоя настоящая жизнь продолжается.', 'И сегодня в ней тоже происходит что-то, чего однажды больше не будет.']
     .map((l, i) => '<p class="fade" style="animation-delay:' + (i * 1.6) + 's">' + l + '</p>').join('') + '</div>'
-    + '<div class="fade" style="animation-delay:5.4s;margin-top:22px"><button class="go" id="b">Вернуться к своей жизни</button></div>'
+    + '<div class="fade" style="animation-delay:5.4s;margin-top:22px" class="c"><button class="go" id="b">Вернуться к своей жизни</button></div>'
     + '<div class="blackout" id="bo"><p class="bye" id="bye">Эту вкладку можно закрыть.</p></div>';
   document.getElementById('b').onclick = () => {
     ended = true;
