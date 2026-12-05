@@ -199,7 +199,7 @@ function genLife(seed, g) {
   w.partner = person(g === 'f' ? 'm' : 'f', 'partner');
   w.partner.P = ri(22, 31);
   w.partner.end = rnd() < .45 ? ri(66, L - 1) : L;
-  if (rnd() < .85) { w.child = person(rnd() < .5 ? 'm' : 'f', 'child'); w.child.C = ri(26, 36); }
+  if (rnd() < .85) { w.child = person(rnd() < .5 ? 'm' : 'f', 'child'); w.child.C = w.partner.P + ri(1, 6); }
   if (w.child) { const GC = w.child.C + ri(26, 32); if (GC + 4 < L) w.gc = {g: rnd() < .5 ? 'm' : 'f', GC}; }
 
   // окна мотивов
