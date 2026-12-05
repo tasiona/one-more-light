@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One More Light</title>
+<style>
+/* VOICE  тихо, как дневник, который читают ночью
+   IDEA   нить жизни: тонкая линия лет, на которой остаются точки прожитых дней
+   PICTURE нить сверху экрана; в финале на ней загораются последние разы
+   COLOUR  ночной синий цианотипии, бумажная белизна текста, тёплый свет для памяти
+   TYPE    Georgia для текста жизни, системный шрифт для подписей и кнопок
+   LAYOUT  одна колонка до 640px; на телефоне то же самое, нить остаётся наверху */
+:root{color-scheme:dark;--bg:#0e1b34;--ink:#f1ece0;--mute:#9eabc3;--line:#263a5c;--edge:#34496f;--acc:#ebe5d6;--glow:#f6e7c8;--card:#16264a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.62 Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.ui{font-family:system-ui,sans-serif}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fade{animation:fi .9s ease both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{min-height:100%;max-width:640px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column}
+.thread{position:relative;height:46px;margin:6px 0 26px;transition:opacity 1s}
+.thread .ln{position:absolute;left:0;right:0;top:20px;height:1px;background:linear-gradient(90deg,var(--line),var(--line) 70%,transparent)}
+.thread .lived{position:absolute;left:0;top:20px;height:1px;background:var(--mute);transition:width .8s}
+.thread .d{position:absolute;top:17px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--mute);opacity:.55}
+.thread .d.hot{background:var(--glow);opacity:1;box-shadow:0 0 10px var(--glow)}
+.thread .now{position:absolute;top:13px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;border:1px solid var(--acc);transition:left .8s}
+.thread .tk{position:absolute;top:28px;font:12px/1 system-ui,sans-serif;color:var(--mute);transform:translateX(-50%)}
+.hide{opacity:0}
+#scr{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:6vh}
+.meta{font:14px/1.4 system-ui,sans-serif;color:var(--mute);display:flex;justify-content:space-between;gap:12px;margin-bottom:18px}
+.txt{font-size:clamp(19px,2.6vw,22px);line-height:1.6;margin:0 0 30px;text-wrap:pretty}
+.ms{font-style:italic;color:var(--ink);opacity:.86}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;font:16px/1.4 system-ui,sans-serif;padding:14px 18px;min-height:52px;border:1px solid var(--edge);background:var(--card);border-radius:8px;transition:border-color .2s,background .2s}
+.opt:hover,.opt:focus-visible{background:#20345c;outline:2px solid #9eabc3}
+.opt:active{background:#294068}
+.go{display:inline-block;margin-top:6px;font:500 16px/1 system-ui,sans-serif;padding:16px 30px;border-radius:8px;border:0;background:var(--acc);color:#0e1b34;min-height:48px}
+.go:hover,.go:focus-visible{background:#fffaf0;outline:2px solid #9eabc3}
+.lnk{background:none;border:0;color:var(--mute);font:14px/1.4 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:10px 0;min-height:44px}
+.lines p{margin:0 0 14px;font-size:clamp(19px,2.6vw,22px)}
+.center{text-align:center}
+.cover{display:block;width:100%;max-width:440px;margin:0 auto 26px;aspect-ratio:1;object-fit:cover;filter:drop-shadow(0 26px 40px rgba(0,0,0,.45))}
+.mus{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:5;background:rgba(14,27,52,.7);border:1px solid var(--edge);border-radius:999px;color:var(--mute);font:13px/1 system-ui,sans-serif;padding:10px 14px;min-height:40px;opacity:0;transition:opacity .6s}
+.mus.on{opacity:1}
+.big{font-size:clamp(30px,6vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px;font-weight:400;text-wrap:balance}
+</style>
+<button class="mus" id="mb" aria-label="Музыка">Музыка: вкл</button>
+<div id="app">
+  <div class="thread hide" id="thread" aria-hidden="true"></div>
+  <main id="scr" aria-live="polite"></main>
+</div>
+
+<style>
+.lasts{list-style:none;margin:0 0 30px;padding:0;border-top:1px solid var(--line)}
+.lasts li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.lasts .a{font:500 15px/1.6 system-ui,sans-serif;color:var(--glow);white-space:nowrap}
+.lasts .w{font-size:18px;line-height:1.5}
+.lasts .c{display:block;margin-top:4px;font:14px/1.45 system-ui,sans-serif;color:var(--mute)}
+.lasts button{all:unset;display:contents;cursor:pointer}
+.lasts.pick li{cursor:pointer;transition:background .2s;padding-inline:10px;margin-inline:-10px;border-radius:10px}
+.lasts.pick li:hover,.lasts.pick li:focus-visible{background:var(--card);outline:none}
+textarea{width:100%;min-height:120px;font:16px/1.5 Georgia,serif;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:14px 16px;margin:0 0 16px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.share{background:#f1ece0;color:#13213d;border-radius:4px;padding:34px 30px;margin:0 0 24px;box-shadow:0 30px 60px -30px #000}
+.share h3{font:500 13px/1 system-ui,sans-serif;letter-spacing:.08em;margin:0 0 26px;color:#4c5f80}
+.share p{margin:0 0 14px;font-size:19px;line-height:1.5}
+.share .q{margin:24px 0 0;font-style:italic}
+.cardimg{display:block;width:100%;max-width:420px;border-radius:4px;margin:0 0 12px;box-shadow:0 24px 50px -28px #000}
+.note{font:13px/1.45 system-ui,sans-serif;color:var(--mute);margin:10px 0 0}
+.blackout{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 3s;display:grid;place-items:center}
+.blackout.on{opacity:1;pointer-events:auto}
+</style>
+
+<style>
+.lib h2{font:500 22px/1.2 system-ui,sans-serif;margin:34px 0 4px}
+.lib .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.chip{font:14px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;min-height:40px}
+.chip[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#0e1b34}
+.mo{border-top:1px solid var(--line);padding:18px 0}
+.mo h4{margin:0 0 6px;font:500 17px/1.4 Georgia,serif}
+.mo .w{font:13px/1.4 system-ui,sans-serif;color:var(--mute);margin:0 0 10px}
+.mo ol{margin:0 0 10px;padding-left:1.3em;font-size:16px}
+.mo ol li{margin-bottom:6px}
+.mo .o{font:14px/1.5 system-ui,sans-serif;color:var(--ink);margin:0 0 8px}
+.mo .b{font-size:15px;font-style:italic;color:var(--mute);margin:0}
+.libhead{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2}
+</style>
+
+<script src="motifs.js"></script>
+<script>
+{
+const M = window.MOTIFS || [];
+const scr = document.getElementById('scr'), thr = document.getElementById('thread');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ── случайность с зерном ──
+let rnd; const seedRng = s => { let x = (s % 2147483646) + 1; rnd = () => (x = x * 16807 % 2147483647) / 2147483647; };
+const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const pick = a => a[Math.floor(rnd() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const nm = (s, g) => { const [n, r, d, v, t] = s.split(':'); return {n, r, d, v, t, g}; };
+const MALE = ['Миша:Миши:Мише:Мишу:Мишей','Андрей:Андрея:Андрею:Андрея:Андреем','Дима:Димы:Диме:Диму:Димой','Костя:Кости:Косте:Костю:Костей','Артём:Артёма:Артёму:Артёма:Артёмом','Никита:Никиты:Никите:Никиту:Никитой','Егор:Егора:Егору:Егора:Егором','Ваня:Вани:Ване:Ваню:Ваней','Лёша:Лёши:Лёше:Лёшу:Лёшей','Гриша:Гриши:Грише:Гришу:Гришей','Тимур:Тимура:Тимуру:Тимура:Тимуром','Серёжа:Серёжи:Серёже:Серёжу:Серёжей'];
+const FEM = ['Маша:Маши:Маше:Машу:Машей','Аня:Ани:Ане:Аню:Аней','Катя:Кати:Кате:Катю:Катей','Лена:Лены:Лене:Лену:Леной','Оля:Оли:Оле:Олю:Олей','Настя:Насти:Насте:Настю:Настей','Соня:Сони:Соне:Соню:Соней','Вера:Веры:Вере:Веру:Верой','Даша:Даши:Даше:Дашу:Дашей','Полина:Полины:Полине:Полину:Полиной','Таня:Тани:Тане:Таню:Таней','Ира:Иры:Ире:Иру:Ирой'];
+const person = (g, used) => { let p; do { p = nm(pick(g === 'f' ? FEM : MALE), g); } while (used.has(p.n)); used.add(p.n); return p; };
+const CITIES = ['Калуге','Твери','Самаре','Казани','Перми','Ярославле','Туле','Новосибирске','Москве','Вологде','Иркутске','Саратове'];
+const MON = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONP = ['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
+const SEASON = m => ['Зимой','Зимой','Весной','Весной','Весной','Летом','Летом','Летом','Осенью','Осенью','Осенью','Зимой'][m];
+const PER = [[0,5,'Раннее детство'],[6,11,'Детство'],[12,17,'Отрочество'],[18,24,'Юность'],[25,34,'Молодость'],[35,49,'Зрелость'],[50,64,'Середина жизни'],[65,200,'Поздние годы']];
+const perOf = a => PER.findIndex(p => a >= p[0] && a <= p[1]);
+const yrs = n => { const a = n % 10, b = n % 100; return n + ' ' + (a === 1 && b !== 11 ? 'год' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'года' : 'лет'); };
+const U = ['','один','два','три','четыре','пять','шесть','семь','восемь','девять','десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать'];
+const T = ['','','двадцать','тридцать','сорок','пятьдесят','шестьдесят','семьдесят','восемьдесят','девяносто'];
+const words = n => n < 20 ? U[n] : T[Math.floor(n / 10)] + (n % 10 ? ' ' + U[n % 10] : '');
+const wasAge = n => n === 1 ? 'Мне был год.' : (n % 10 === 1 && n !== 11) ? 'Мне был ' + words(n) + ' год.' : 'Мне было ' + words(n) + (n >= 20 ? ' ' + yrs(n).split(' ')[1] : '') + '.';
+
+// ── текст с подстановками ──
+let W = null;
+const R = s => s
+  .replace(/\{(child|partner|sib|friend2|friend)(?::([rdvt]))?\}/g, (_, k, c) => W[k] ? W[k][c || 'n'] : '')
+  .replace(/\{(?:(c|s|p|f|gc):)?([^{}|]*)\|([^{}]*)\}/g, (_, k, a, b) => {
+    const who = k ? ({c: W.child, s: W.sib, p: W.partner, f: W.friend, gc: W.gc}[k] || {g: 'm'}) : W;
+    return who.g === 'f' ? b : a;
+  });
+
+// ── генерация жизни ──
+function genLife(seed, g) {
+  seedRng(seed);
+  const used = new Set();
+  const L = ri(76, 91);
+  const w = {g, L, city: pick(CITIES), bm: ri(0, 11)};
+  w.G = ri(12, 32);
+  w.dadD = Math.min(ri(46, 74), L - 3);
+  w.momD = Math.min(ri(52, 80), L - 2);
+  w.sib = rnd() < .7 ? person(rnd() < .5 ? 'm' : 'f', used) : null;
+  w.friend = person(g, used);
+  w.friend2 = person(g, used);
+  w.partner = person(g === 'f' ? 'm' : 'f', used);
+  w.partner.P = ri(22, 31);
+  w.partner.end = rnd() < .45 ? ri(66, L - 1) : L;
+  if (rnd() < .85) { w.child = person(rnd() < .5 ? 'm' : 'f', used); w.child.C = ri(26, 36); }
+  if (w.child) { const GC = w.child.C + ri(26, 32); if (GC + 4 < L) w.gc = {g: rnd() < .5 ? 'm' : 'f', GC}; }
+
+  // окна мотивов
+  const ends = {gran: w.G, dad: w.dadD, mom: w.momD, partner: w.partner.end};
+  const elig = [];
+  for (const m of M) {
+    if (m.need === 'sib' && !w.sib) continue;
+    if (m.need === 'child' && !w.child) continue;
+    if (m.need === 'gc' && !w.gc) continue;
+    const off = m.rel === 'p' ? w.partner.P : m.need === 'child' ? w.child.C : m.need === 'gc' ? w.gc.GC : 0;
+    const a = off + m.from; let b = Math.min(off + m.to, L - 1); const nat = b; let loss = false;
+    const e = ends[m.need];
+    if (e !== undefined && e - 1 < b) { b = e - 1; loss = e < L; }
+    if (b - a < 1 || a < 0) continue;
+    elig.push({m, a, b, loss: loss && b < nat});
+  }
+  // отбор ~15 мотивов: по два на каждый период, люди в приоритете
+  shuffle(elig);
+  const score = x => rnd() + (['gran','mom','dad','child','partner'].includes(x.m.need) || x.m.rel === 'p' ? .3 : 0);
+  const sel = []; const byPer = PER.map(() => []);
+  elig.forEach(x => byPer[perOf(x.b)].push([score(x), x]));
+  byPer.forEach(arr => arr.sort((p, q) => q[0] - p[0]).slice(0, 2).forEach(p => sel.push(p[1])));
+  for (const x of elig) { if (sel.length >= 14) break; if (!sel.includes(x)) sel.push(x); }
+
+  const eps = [];
+  for (const x of sel) {
+    const len = x.b - x.a, n = len >= 8 ? 3 : 2;
+    const ages = n === 2 ? [x.a, x.b] : [x.a, Math.round(x.a + len / 2), x.b];
+    ages.forEach((age, i) => {
+      const ti = i === n - 1 ? x.m.t.length - 1 : Math.min(i, x.m.t.length - 2);
+      eps.push({k: 'ep', m: x.m, age, mon: ri(0, 11), ti, last: i === n - 1, loss: x.loss && i === n - 1});
+    });
+  }
+  // вехи
+  const ms = (age, text) => age < L && eps.push({k: 'ms', age, mon: ri(0, 11), text});
+  ms(7, 'Первое сентября. Ты идёшь в первый класс с букетом, который больше тебя.');
+  ms(w.G, '{SEASON} не стало бабушки.');
+  ms(18, 'Ты уезжаешь из родительского дома. Сумка, коробка с книгами и ключ, который ты почему-то не отдаёшь.');
+  ms(w.partner.P, 'Ты знакомишься с {partner:t}. Сначала это совсем обычный вечер.');
+  if (w.child) ms(w.child.C, 'Рождается {c:сын|дочь}. Вы называете {c:его|её} {child:t}.');
+  ms(w.dadD, '{SEASON} не стало папы.');
+  ms(w.momD, '{SEASON} не стало мамы.');
+  if (w.gc) ms(w.gc.GC, '{child} звонит рано утром: у тебя родил{gc:ся внук|ась внучка}.');
+  ms(63, 'Последний рабочий день. Ты уносишь домой кружку и кактус с подоконника.');
+  if (w.partner.end < L) ms(w.partner.end, '{SEASON} не стало {partner:r}.');
+  eps.sort((p, q) => p.age - q.age || p.mon - q.mon || (p.k === 'ms' ? -1 : 1));
+  w.eps = eps;
+  return w;
+}
+
+// ── состояние ──
+let S = {screen: 'intro'};
+let life = null;
+const save = () => { try { localStorage.setItem('lt-why', JSON.stringify(S.whys || [])); } catch (e) {} };
+const start = data => { if (data && data.screen && data.seed) { S = data; life = genLife(S.seed, S.g); W = life; } show(); };
+window.claude?.hot?.snapshot?.(() => S);
+
+// ── нить жизни ──
+const pos = a => Math.min(100, a / 95 * 100);
+function drawThread(mode) {
+  if (!life || mode === 'off') { thr.classList.add('hide'); return; }
+  thr.classList.remove('hide');
+  const lived = life.eps.slice(0, S.i + 1);
+  const cur = mode === 'end' ? life.L : (life.eps[S.i]?.age ?? 0);
+  const hot = new Set((S.lasts || []).map(x => x.idx));
+  let h = '<div class="ln"></div><div class="lived" style="width:' + pos(cur) + '%"></div>';
+  h += [0, 20, 40, 60, 80].map(a => '<span class="tk" style="left:' + pos(a) + '%">' + a + '</span>').join('');
+  lived.forEach((e, j) => { if (e.k === 'ep') h += '<i class="d' + (mode === 'end' && hot.has(j) ? ' hot' : '') + '" style="left:' + pos(e.age) + '%"></i>'; });
+  if (mode !== 'end') h += '<i class="now" style="left:' + pos(cur) + '%"></i>';
+  thr.innerHTML = h;
+}
+
+// ── экраны ──
+function show() {
+  const f = {intro, birth, born, life: ep, end, pick: pickDay, ret, why, card, final, lib}[S.screen];
+  scr.className = ''; void scr.offsetWidth; scr.className = 'fade';
+  f(); window.scrollTo(0, 0);
+}
+const go = (screen, extra) => { Object.assign(S, extra || {}, {screen}); show(); };
+
+function intro() {
+  drawThread('off');
+  scr.innerHTML = '<img class="cover fade" src="cover.jpg" alt="One More Light: одуванчик, семена улетают в ночное небо">' + '<div class="lines">' + ['В твоей жизни будет много первых разов.','Ты будешь ждать их, готовиться к ним, запоминать даты.','Но последних разов будет не меньше.','И почти ни об одном из них ты не узнаешь заранее.']
+    .map((l, i) => '<p class="fade" style="animation-delay:' + (0.8 + i * 1.1) + 's">' + l + '</p>').join('') + '</div>'
+    + '<div class="fade" style="animation-delay:5.4s;margin-top:22px"><button class="go" id="b">Жить</button></div>'
+    + '<p class="note fade" style="animation-delay:5.8s;margin-top:18px">Художественная симуляция, около 6–7 минут. В истории встречаются утраты и расставания.</p>'
+    + '<div class="fade" style="animation-delay:6.2s;margin-top:28px"><button class="lnk" id="lib">Библиотека мотивов · ' + M.length + '</button></div>';
+  document.getElementById('b').onclick = () => go('birth');
+  document.getElementById('lib').onclick = () => go('lib');
+}
+function birth() {
+  scr.innerHTML = '<p class="txt">Ты родишься…</p><div class="opts">'
+    + [['f','девочкой'],['m','мальчиком'],['r','пусть решит случай']].map(o => '<button class="opt" data-g="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>';
+  scr.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const seed = Date.now() % 2147483000 + Math.floor(Math.random() * 1000);
+    let g = b.dataset.g; if (g === 'r') g = Math.random() < .5 ? 'm' : 'f';
+    life = genLife(seed, g); W = life;
+    go('born', {seed, g, i: 0, ch: {}, lasts: null, ret: null});
+  });
+}
+function born() {
+  drawThread('life');
+  const fam = ['мама', 'папа', 'бабушка'].concat(life.sib ? [(life.sib.g === 'f' ? 'старшая сестра ' : 'старший брат ') + life.sib.n] : []);
+  scr.innerHTML = '<p class="txt">Ты рождаешься в ' + MONP[life.bm] + ', в ' + esc(life.city) + '. Тебя ждут ' + esc(fam.slice(0, -1).join(', ') + ' и ' + fam[fam.length - 1]) + '.</p>'
+    + '<p class="txt ms">Ничего из этого ты пока не помнишь.</p><button class="go" id="b">Дальше</button>';
+  document.getElementById('b').onclick = () => go('life', {i: 0});
+}
+function ep() {
+  const e = life.eps[S.i];
+  if (!e) { finish(); return; }
+  drawThread('life');
+  const meta = '<div class="meta"><span>' + MON[e.mon] + ' · ' + yrs(e.age) + '</span><span>' + PER[perOf(e.age)][2] + '</span></div>';
+  if (e.k === 'ms') {
+    scr.innerHTML = meta + '<p class="txt ms">' + esc(R(e.text.replace('{SEASON}', SEASON(e.mon)))) + '</p><button class="go" id="b">Дальше</button>';
+    document.getElementById('b').onclick = () => go('life', {i: S.i + 1});
+    return;
+  }
+  scr.innerHTML = meta + '<p class="txt">' + esc(R(e.m.t[e.ti])) + '</p><div class="opts">'
+    + e.m.o.map((o, j) => '<button class="opt" data-j="' + j + '">' + esc(R(o)) + '</button>').join('') + '</div>';
+  scr.querySelectorAll('.opt').forEach(b => b.onclick = () => { S.ch[S.i] = +b.dataset.j; go('life', {i: S.i + 1}); });
+}
+function finish() {
+  // последние разы: по одному из семи отрезков жизни, не больше трёх утрат
+  const all = life.eps.map((e, idx) => ({e, idx})).filter(x => x.e.k === 'ep' && x.e.last);
+  const out = []; let losses = 0; const bins = 7;
+  for (let b = 0; b < bins; b++) {
+    const lo = life.L * b / bins, hi = life.L * (b + 1) / bins;
+    const c = all.filter(x => x.e.age >= lo && x.e.age < hi && !out.includes(x));
+    const okc = c.filter(x => !x.e.loss || losses < 3);
+    const p = okc.find(x => x.e.m.need) || okc[0];
+    if (p) { out.push(p); if (p.e.loss) losses++; }
+  }
+  for (const x of all) { if (out.length >= 7) break; if (!out.includes(x) && (!x.e.loss || losses < 3)) { out.push(x); if (x.e.loss) losses++; } }
+  out.sort((p, q) => p.e.age - q.e.age);
+  go('end', {lasts: out.map(x => ({idx: x.idx}))});
+}
+const lastItem = x => {
+  const e = life.eps[x.idx], c = S.ch[x.idx];
+  return '<span class="a">' + yrs(e.age) + '</span><span class="w">' + esc(R(e.m.last)) + '<span class="c">Тогда ты выбрал' + (life.g === 'f' ? 'а' : '') + ': «' + esc(R(e.m.o[c ?? 0])) + '»</span></span>';
+};
+function end() {
+  drawThread('end');
+  const g = life.g === 'f';
+  scr.innerHTML = '<h1 class="big">Ты прожил' + (g ? 'а ' : ' ') + yrs(life.L) + '.</h1>'
+    + '<p class="txt">Некоторые дни ты помнишь до сих пор. О некоторых давно забыл' + (g ? 'а' : '') + '. Но были и такие…</p>'
+    + '<p class="meta"><span>Твои последние разы</span></p>'
+    + '<ul class="lasts">' + S.lasts.map((x, j) => '<li class="fade" style="animation-delay:' + (.6 + j * .9) + 's">' + lastItem(x) + '</li>').join('') + '</ul>'
+    + '<p class="txt ms fade" style="animation-delay:' + (1 + S.lasts.length * .9) + 's">В те дни ты ещё не знал' + (g ? 'а' : '') + ', что они были последними.</p>'
+    + '<div class="fade" style="animation-delay:' + (2 + S.lasts.length * .9) + 's"><button class="go" id="b">Вернуться в один день</button></div>';
+  document.getElementById('b').onclick = () => go('pick');
+}
+function pickDay() {
+  drawThread('end');
+  scr.innerHTML = '<p class="txt">Ты можешь вернуться в один из этих дней. Не чтобы что-то изменить. Просто побыть там ещё раз.</p>'
+    + '<ul class="lasts pick">' + S.lasts.map((x, j) => '<li tabindex="0" role="button" data-j="' + j + '">' + lastItem(x) + '</li>').join('') + '</ul>';
+  scr.querySelectorAll('li').forEach(li => { const f = () => go('ret', {ret: S.lasts[+li.dataset.j].idx}); li.onclick = f; li.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); f(); } }; });
+}
+function ret() {
+  thr.classList.add('hide');
+  const e = life.eps[S.ret];
+  const lines = [R(e.m.t[e.ti])].concat(R(e.m.back).match(/[^.!?…]+[.!?…»]+/g) || [R(e.m.back)]);
+  scr.innerHTML = '<div class="meta"><span>' + MON[e.mon] + ' · ' + yrs(e.age) + '</span><span></span></div><div class="lines">'
+    + lines.map((l, i) => '<p class="fade" style="animation-delay:' + (i * 2.6) + 's;animation-duration:2s">' + esc(l.trim()) + '</p>').join('') + '</div>'
+    + '<div class="fade" style="animation-delay:' + (lines.length * 2.6 + 1.5) + 's;margin-top:26px"><button class="go" id="b">Побыть здесь ещё немного</button></div>';
+  document.getElementById('b').onclick = () => go('why');
+}
+function why() {
+  scr.innerHTML = '<h1 class="big">Почему именно этот день?</h1><label for="w" class="note" style="display:block;margin-bottom:10px">Можно ответить, а можно промолчать.</label><textarea id="w"></textarea>'
+    + '<div class="row"><button class="go" id="s">Сохранить для себя</button><button class="lnk" id="n">Не отвечать</button></div>'
+    + '<p class="note">В прототипе ответ остаётся только в этом браузере. Анонимная публикация в общий архив появится позже.</p>';
+  document.getElementById('s').onclick = () => { const v = document.getElementById('w').value.trim(); if (v) { try { const a = JSON.parse(localStorage.getItem('lt-why') || '[]'); a.push({d: new Date().toLocaleDateString('ru-RU'), t: v}); localStorage.setItem('lt-why', JSON.stringify(a)); } catch (e) {} } go('card'); };
+  document.getElementById('n').onclick = () => go('card');
+}
+function card() {
+  const e = life.eps[S.ret], g = life.g === 'f';
+  seedRng(S.seed + 7); const days = life.L * 365 + Math.floor(life.L / 4) + ri(0, 364);
+  const t = ['ПОСЛЕДНИЙ РАЗ', 'Из ' + days.toLocaleString('ru-RU') + ' прожитых дней я решил' + (g ? 'а' : '') + ' вернуться в один.', wasAge(e.age) + ' ' + R(e.m.card), 'А в какой день вернулся бы ты?'];
+  scr.innerHTML = '<div class="share"><h3>' + t[0] + '</h3><p>' + esc(t[1]) + '</p><p>' + esc(t[2]) + '</p><p class="q">' + esc(t[3]) + '</p></div>'
+    + '<img class="cardimg" id="ci" alt="Карточка «Последний раз» для соцсетей">'
+    + '<p class="note" style="margin:0 0 18px">Чтобы сохранить картинку, нажмите на неё и удерживайте (на компьютере — правая кнопка мыши).</p>'
+    + '<div class="row"><button class="go" id="c">Скопировать текст</button><button class="lnk" id="n">Дальше</button></div><p class="note" id="st"></p>';
+  try {
+    const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const x = cv.getContext('2d');
+    x.fillStyle = '#e8e0d1'; x.fillRect(0, 0, 1080, 1350);
+    x.fillStyle = '#5f6a60'; x.font = '500 30px system-ui, sans-serif'; x.fillText(t[0], 110, 170);
+    const wrap = (s, font, y, lh, col) => { x.font = font; x.fillStyle = col; let line = ''; for (const w of s.split(' ')) { if (x.measureText(line + ' ' + w).width > 860 && line) { x.fillText(line, 110, y); y += lh; line = w; } else line += (line ? ' ' : '') + w; } x.fillText(line, 110, y); return y + lh; };
+    let y = wrap(t[1], '50px Georgia, serif', 330, 68, '#343c34');
+    y = wrap(t[2], '50px Georgia, serif', y + 50, 68, '#343c34');
+    wrap(t[3], 'italic 44px Georgia, serif', Math.max(y + 60, 1150), 60, '#5f6a60');
+    document.getElementById('ci').src = cv.toDataURL('image/png');
+  } catch (er) { document.getElementById('ci').remove(); }
+  document.getElementById('c').onclick = async () => { try { await navigator.clipboard.writeText(t.join('\n\n')); document.getElementById('st').textContent = 'Скопировано.'; } catch (er) { document.getElementById('st').textContent = 'Не получилось скопировать: выделите текст карточки вручную.'; } };
+  document.getElementById('n').onclick = () => go('final');
+}
+function final() {
+  thr.classList.add('hide');
+  scr.innerHTML = '<div class="lines">' + ['Эта жизнь была вымышленной.', 'Твоя настоящая жизнь продолжается.', 'И сегодня в ней тоже происходит что-то, чего однажды больше не будет.']
+    .map((l, i) => '<p class="fade" style="animation-delay:' + (i * 1.6) + 's">' + l + '</p>').join('') + '</div>'
+    + '<div class="fade" style="animation-delay:5.4s;margin-top:22px"><button class="go" id="b">Вернуться к своей жизни</button></div>'
+    + '<div class="blackout" id="bo"><button class="lnk" id="again" style="opacity:0;transition:opacity 2s 6s">прототип: прожить другую жизнь</button></div>';
+  document.getElementById('b').onclick = () => { const bo = document.getElementById('bo'); bo.classList.add('on'); fadeTo(0, 3500); document.getElementById('again').style.opacity = .5; };
+  document.getElementById('again').onclick = () => { life = null; ramp(muted ? 0 : VOL, 3000); go('intro'); };
+}
+
+// ── библиотека мотивов ──
+const CATS = [...new Set(M.map(m => m.cat))];
+const NEED = {gran: 'пока жива бабушка', mom: 'пока жива мама', dad: 'пока жив папа', sib: 'если есть брат или сестра', partner: 'пока жив партнёр', child: 'если есть ребёнок', gc: 'если есть внук или внучка'};
+function lib() {
+  drawThread('off');
+  const prev = W; W = {g: 'f', child: nm(MALE[4], 'm'), partner: nm(MALE[0], 'm'), sib: nm(MALE[1], 'm'), friend: nm(FEM[0], 'f'), friend2: nm(FEM[2], 'f'), gc: {g: 'f'}};
+  const cur = S.cat || 'Все';
+  const list = M.filter(m => cur === 'Все' || m.cat === cur);
+  const win = m => (m.rel === 'p' ? 'лет вместе с партнёром: ' : m.need === 'child' ? 'возраст ребёнка: ' : m.need === 'gc' ? 'возраст внука: ' : 'возраст: ') + m.from + '–' + (m.to >= 99 ? 'конец жизни' : m.to) + (m.need && NEED[m.need] ? ' · ' + NEED[m.need] : '');
+  scr.style.justifyContent = 'flex-start';
+  scr.innerHTML = '<div class="lib"><div class="libhead"><div class="row" style="justify-content:space-between"><button class="lnk" id="back">← К началу</button><button class="lnk" id="cp">Скопировать всё как Markdown</button></div>'
+    + '<div class="chips">' + ['Все'].concat(CATS).map(c => '<button class="chip" aria-pressed="' + (c === cur) + '" data-c="' + esc(c) + '">' + esc(c) + ' ' + (c === 'Все' ? M.length : M.filter(m => m.cat === c).length) + '</button>').join('') + '</div></div>'
+    + '<p class="note">Пример подстановок: игрок — девочка, ребёнок Артём, партнёр Миша. Каждый мотив повторяется 2–3 раза за жизнь; последний показ попадает в финал.</p>'
+    + list.map(m => '<div class="mo"><h4>' + esc(R(m.last)) + '</h4><p class="w">' + esc(m.cat) + ' · ' + esc(win(m)) + '</p><ol>' + m.t.map(t => '<li>' + esc(R(t)) + '</li>').join('') + '</ol>'
+      + '<p class="o">Выборы: ' + m.o.map(o => '«' + esc(R(o)) + '»').join(' · ') + '</p><p class="b">Возвращение: ' + esc(R(m.back)) + '</p></div>').join('') + '</div>';
+  const md = CATS.map(c => '## ' + c + '\n\n' + M.filter(m => m.cat === c).map(m => '### ' + R(m.last) + '\n_' + win(m) + '_\n\n' + m.t.map((t, i) => (i + 1) + '. ' + R(t)).join('\n') + '\n\nВыборы: ' + m.o.map(o => '«' + R(o) + '»').join(' · ') + '\n\nКарточка: ' + R(m.card) + '\n\nВозвращение: ' + R(m.back)).join('\n\n')).join('\n\n');
+  W = prev;
+  scr.querySelectorAll('.chip').forEach(b => b.onclick = () => go('lib', {cat: b.dataset.c}));
+  document.getElementById('back').onclick = () => { scr.style.justifyContent = ''; go('intro', {cat: null}); };
+  document.getElementById('cp').onclick = async ev => { try { await navigator.clipboard.writeText('# Последний раз — мотивы\n\n' + md); ev.target.textContent = 'Скопировано'; } catch (er) { ev.target.textContent = 'Копирование недоступно'; } };
+}
+
+// ── музыка: тихо на фоне. Громкость заложена в сам файл, поэтому работает и на iPhone ──
+const mb = document.getElementById('mb');
+const mu = new Audio('music.mp3'); mu.loop = true; mu.preload = 'auto'; mu.setAttribute('playsinline', '');
+let muted = false, fadeT = null;
+try { muted = localStorage.getItem('omt-muted') === '1'; } catch (e) {}
+const label = t => { mb.textContent = t; mb.classList.add('on'); };
+mu.addEventListener('playing', () => label('Музыка: вкл'));
+mu.addEventListener('error', () => label('Музыка не загрузилась'));
+function play() {
+  if (muted || !mu.paused) return;
+  mu.volume = 1;
+  const p = mu.play();
+  if (p && p.catch) p.catch(() => label('Включить музыку'));
+}
+function fadeTo(v, ms) {
+  clearInterval(fadeT); const from = mu.volume, t0 = Date.now();
+  fadeT = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / ms); try { mu.volume = from + (v - from) * k; } catch (e) {} if (k >= 1) { clearInterval(fadeT); if (v === 0) mu.pause(); } }, 60);
+}
+const ramp = (v, ms) => { if (v > 0) play(); else fadeTo(0, ms); };
+mb.onclick = ev => { ev.stopPropagation();
+  if (!mu.paused) { muted = true; mu.pause(); label('Музыка: выкл'); }
+  else { muted = false; play(); }
+  try { localStorage.setItem('omt-muted', muted ? '1' : '0'); } catch (e) {} };
+if (muted) label('Музыка: выкл');
+['click', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, e => { if (e.target !== mb) play(); }, {capture: true}));
+const VOL = 1;
+
+document.addEventListener('keydown', ev => {
+  if (S.screen !== 'life') return;
+  const n = +ev.key; const b = scr.querySelectorAll('.opt')[n - 1];
+  if (b) b.click(); else if (ev.key === 'Enter') document.getElementById('b')?.click();
+});
+
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
