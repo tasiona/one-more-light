@@ -280,7 +280,7 @@ function intro() {
   const lb = document.getElementById('lib'); if (lb) lb.onclick = () => go('lib');
 }
 function birth() {
-  scr.innerHTML = '<p class="txt">Ты родишься…</p><div class="opts">'
+  scr.innerHTML = '<p class="txt">Ты рождаешься…</p><div class="opts">'
     + [['f','девочкой'],['m','мальчиком'],['r','пусть решит случай']].map(o => '<button class="opt" data-g="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>';
   scr.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     const seed = Date.now() % 2147483000 + Math.floor(Math.random() * 1000);
