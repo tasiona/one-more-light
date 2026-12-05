@@ -226,6 +226,8 @@ function genLife(seed, g) {
   elig.forEach(x => byPer[perOf(x.b)].push([score(x), x]));
   byPer.forEach(arr => { let n = 0; for (const p of arr.sort((p, q) => q[0] - p[0])) { if (n >= 2) break; if (take(p[1])) n++; } });
   for (const x of elig) { if (sel.length >= 14) break; take(x); }
+  // если любимый человек рядом до старости, он остаётся в жизни до конца: один сквозной мотив пары
+  if (w.partner.end > 60 && !sel.some(x => x.m.rel === 'p' && x.m.to >= 99)) { const x = elig.find(x => x.m.rel === 'p' && x.m.to >= 99); if (x) take(x); }
 
   const eps = [];
   for (const x of sel) {
