@@ -95,6 +95,7 @@ textarea:focus{outline:none;border-color:var(--acc)}
 </style>
 
 <script src="motifs.js"></script>
+<script src="motifs-holidays.js"></script>
 <script>
 {
 const M = window.MOTIFS || [];
@@ -174,14 +175,15 @@ function genLife(seed, g) {
   // отбор ~15 мотивов: по два на каждый период, люди в приоритете
   shuffle(elig);
   const score = x => rnd() + (['gran','mom','dad','child','partner'].includes(x.m.need) || x.m.rel === 'p' ? .3 : 0);
-  const sel = []; const byPer = PER.map(() => []);
+  const sel = []; const byPer = PER.map(() => []); const groups = new Set();
+  const take = x => { if (sel.includes(x) || (x.m.group && groups.has(x.m.group))) return false; sel.push(x); if (x.m.group) groups.add(x.m.group); return true; };
   elig.forEach(x => byPer[perOf(x.b)].push([score(x), x]));
-  byPer.forEach(arr => arr.sort((p, q) => q[0] - p[0]).slice(0, 2).forEach(p => sel.push(p[1])));
-  for (const x of elig) { if (sel.length >= 14) break; if (!sel.includes(x)) sel.push(x); }
+  byPer.forEach(arr => { let n = 0; for (const p of arr.sort((p, q) => q[0] - p[0])) { if (n >= 2) break; if (take(p[1])) n++; } });
+  for (const x of elig) { if (sel.length >= 14) break; take(x); }
 
   const eps = [];
   for (const x of sel) {
-    const len = x.b - x.a, n = len >= 8 ? 3 : 2;
+    const len = x.b - x.a, n = len >= 8 && x.m.group !== 'ny' ? 3 : 2;
     const ages = n === 2 ? [x.a, x.b] : [x.a, Math.round(x.a + len / 2), x.b];
     ages.forEach((age, i) => {
       const ti = i === n - 1 ? x.m.t.length - 1 : Math.min(i, x.m.t.length - 2);
@@ -329,7 +331,7 @@ function why() {
   document.getElementById('n').onclick = () => go('card');
 }
 const SITE = 'https://onemorelight-game.vercel.app';
-const CARD_IMG = {'Детство':'father','Родители':'window','Дружба':'field','Любовь':'window','Родительство':'father','Спорт':'dance','Места':'field','Тело':'dance','Привычки':'pets','Ощущения':'dance','Мечты':'field','Свобода':'dance'};
+const CARD_IMG = {'Детство':'father','Родители':'window','Дружба':'field','Любовь':'window','Родительство':'father','Спорт':'dance','Места':'field','Тело':'dance','Привычки':'pets','Ощущения':'dance','Мечты':'field','Свобода':'dance','Праздники':'window','Отпуск':'field'};
 function card() {
   const e = life.eps[S.ret], g = life.g === 'f';
   seedRng(S.seed + 7); const days = life.L * 365 + Math.floor(life.L / 4) + ri(0, 364);
