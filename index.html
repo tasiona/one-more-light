@@ -233,7 +233,7 @@ function genLife(seed, g) {
     const ages = n === 2 ? [x.a, x.b] : [x.a, Math.round(x.a + len / 2), x.b];
     ages.forEach((age, i) => {
       const ti = i === n - 1 ? x.m.t.length - 1 : Math.min(i, x.m.t.length - 2);
-      eps.push({k: 'ep', m: x.m, age, mon: ri(0, 11), ti, last: i === n - 1, loss: x.loss && i === n - 1});
+      eps.push({k: 'ep', m: x.m, age, mon: x.m.mon ? pick(x.m.mon) : ri(0, 11), ti, last: i === n - 1, loss: x.loss && i === n - 1});
     });
   }
   // вехи
