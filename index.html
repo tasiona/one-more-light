@@ -534,8 +534,8 @@ function updDand(animate) {
   const total = seeds.length;
   let target = total;
   if (S.screen === 'life' && life && life.eps[S.i]) {
-    const age = life.eps[S.i].age, a0 = 10 + (S.seed % 6), x = Math.max(0, Math.min(1, (age - a0) / Math.max(1, life.L - a0)));
-    target = Math.round(total * (1 - Math.pow(x, 2.2)));
+    const age = life.eps[S.i].age, a0 = 12 + (S.seed % 4), x = Math.max(0, Math.min(1, (age - a0) / Math.max(1, life.L - a0)));
+    target = age < a0 ? total : total - 1 - Math.round((total - 1) * Math.pow(x, 2.2));
   }
   else if (['end', 'pick', 'ret', 'why', 'card', 'final'].includes(S.screen)) target = 0;
   if (target > shown) { seeds.forEach(el => el.classList.remove('gone')); shown = total; }
