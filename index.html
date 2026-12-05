@@ -73,7 +73,7 @@ textarea:focus{outline:none;border-color:var(--acc)}
 .share h3{font:500 13px/1 system-ui,sans-serif;letter-spacing:.08em;margin:0 0 26px;color:#4c5f80}
 .share p{margin:0 0 14px;font-size:19px;line-height:1.5}
 .share .q{margin:24px 0 0;font-style:italic}
-.cardimg{display:block;width:100%;max-width:420px;border-radius:4px;margin:0 0 12px;box-shadow:0 24px 50px -28px #000}
+.cardimg{display:block;width:100%;max-width:460px;min-height:200px;border-radius:4px;margin:0 0 12px;box-shadow:0 24px 50px -28px #000}
 .note{font:13px/1.45 system-ui,sans-serif;color:var(--mute);margin:10px 0 0}
 .blackout{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 3s;display:grid;place-items:center}
 .blackout.on{opacity:1;pointer-events:auto}
@@ -321,25 +321,55 @@ function why() {
   document.getElementById('s').onclick = () => { const v = document.getElementById('w').value.trim(); if (v) { try { const a = JSON.parse(localStorage.getItem('lt-why') || '[]'); a.push({d: new Date().toLocaleDateString('ru-RU'), t: v}); localStorage.setItem('lt-why', JSON.stringify(a)); } catch (e) {} } go('card'); };
   document.getElementById('n').onclick = () => go('card');
 }
+const SITE = 'https://onemorelight-game.vercel.app';
+const CARD_IMG = {'Детство':'father','Родители':'window','Дружба':'field','Любовь':'window','Родительство':'father','Спорт':'dance','Места':'field','Тело':'dance','Привычки':'pets','Ощущения':'dance','Мечты':'field','Свобода':'dance'};
 function card() {
   const e = life.eps[S.ret], g = life.g === 'f';
   seedRng(S.seed + 7); const days = life.L * 365 + Math.floor(life.L / 4) + ri(0, 364);
-  const t = ['ПОСЛЕДНИЙ РАЗ', 'Из ' + days.toLocaleString('ru-RU') + ' прожитых дней я решил' + (g ? 'а' : '') + ' вернуться в один.', wasAge(e.age) + ' ' + R(e.m.card), 'А в какой день вернулся бы ты?'];
-  scr.innerHTML = '<div class="share"><h3>' + t[0] + '</h3><p>' + esc(t[1]) + '</p><p>' + esc(t[2]) + '</p><p class="q">' + esc(t[3]) + '</p></div>'
-    + '<img class="cardimg" id="ci" alt="Карточка «Последний раз» для соцсетей">'
-    + '<p class="note" style="margin:0 0 18px">Чтобы сохранить картинку, нажмите на неё и удерживайте (на компьютере — правая кнопка мыши).</p>'
-    + '<div class="row"><button class="go" id="c">Скопировать текст</button><button class="lnk" id="n">Дальше</button></div><p class="note" id="st"></p>';
-  try {
-    const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const x = cv.getContext('2d');
-    x.fillStyle = '#e8e0d1'; x.fillRect(0, 0, 1080, 1350);
-    x.fillStyle = '#5f6a60'; x.font = '500 30px system-ui, sans-serif'; x.fillText(t[0], 110, 170);
-    const wrap = (s, font, y, lh, col) => { x.font = font; x.fillStyle = col; let line = ''; for (const w of s.split(' ')) { if (x.measureText(line + ' ' + w).width > 860 && line) { x.fillText(line, 110, y); y += lh; line = w; } else line += (line ? ' ' : '') + w; } x.fillText(line, 110, y); return y + lh; };
-    let y = wrap(t[1], '50px Georgia, serif', 330, 68, '#343c34');
-    y = wrap(t[2], '50px Georgia, serif', y + 50, 68, '#343c34');
-    wrap(t[3], 'italic 44px Georgia, serif', Math.max(y + 60, 1150), 60, '#5f6a60');
-    document.getElementById('ci').src = cv.toDataURL('image/png');
-  } catch (er) { document.getElementById('ci').remove(); }
-  document.getElementById('c').onclick = async () => { try { await navigator.clipboard.writeText(t.join('\n\n')); document.getElementById('st').textContent = 'Скопировано.'; } catch (er) { document.getElementById('st').textContent = 'Не получилось скопировать: выделите текст карточки вручную.'; } };
+  const t = ['ONE MORE LIGHT', 'Из ' + days.toLocaleString('ru-RU') + (days % 10 === 1 && days % 100 !== 11 ? ' прожитого дня' : ' прожитых дней') + ' я решил' + (g ? 'а' : '') + ' вернуться в один.', wasAge(e.age) + ' ' + R(e.m.card), 'А в какой день вернулся бы ты?'];
+  const shareText = t.slice(1).join('\n\n') + '\n\n' + SITE;
+  scr.innerHTML = '<img class="cardimg" id="ci" alt="Карточка One More Light: ' + esc(t[2]) + '">'
+    + '<div class="row"><button class="go" id="sh">Поделиться</button><button class="lnk" id="dl">Сохранить картинку</button><button class="lnk" id="c">Скопировать текст</button></div>'
+    + '<p class="note" id="st"></p><div style="margin-top:18px"><button class="go" id="n">Дальше</button></div>';
+  const st = m => { document.getElementById('st').textContent = m; };
+  let blob = null;
+  const im = new Image();
+  im.onload = () => {
+    try {
+      const W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const x = cv.getContext('2d'); x.drawImage(im, 0, 0, W, H);
+      const L = Math.round(W * .1), maxW = W - 2 * L;
+      const lines = (s, font) => { x.font = font; const out = []; let line = ''; for (const w of s.split(' ')) { if (x.measureText(line + ' ' + w).width > maxW && line) { out.push(line); line = w; } else line += (line ? ' ' : '') + w; } out.push(line); return out; };
+      let fs = 44, blocks;
+      for (;;) {
+        const lh = Math.round(fs * 1.38);
+        blocks = [[lines(t[1], fs + 'px Georgia, serif'), fs + 'px Georgia, serif', lh, '#3a2714'], [lines(t[2], fs + 'px Georgia, serif'), fs + 'px Georgia, serif', lh, '#3a2714'], [lines(t[3], 'italic ' + (fs - 4) + 'px Georgia, serif'), 'italic ' + (fs - 4) + 'px Georgia, serif', lh, '#6b4a2b']];
+        const h = blocks.reduce((a, b) => a + b[0].length * b[2], 0) + 2 * fs + 90;
+        if (h < H * .32 || fs <= 30) break; fs -= 2;
+      }
+      let y = Math.round(H * .64);
+      x.font = '600 ' + Math.round(fs * .62) + 'px Georgia, serif'; x.fillStyle = '#6b4a2b'; x.textAlign = 'left';
+      x.fillText(t[0].split('').join(' '), L, y); y += fs * 1.9;
+      for (const [ls, font, lh, col] of blocks) { x.font = font; x.fillStyle = col; for (const l of ls) { x.fillText(l, L, y); y += lh; } y += fs * .5; }
+      x.font = Math.round(fs * .55) + 'px Georgia, serif'; x.fillStyle = '#8a6a48'; x.fillText(SITE.replace('https://', ''), L, H - Math.round(H * .045));
+      document.getElementById('ci').src = cv.toDataURL('image/jpeg', .9);
+      cv.toBlob(b => { blob = b; }, 'image/jpeg', .9);
+    } catch (er) { st('Картинку собрать не получилось, но текстом поделиться можно.'); }
+  };
+  im.src = 'img/' + (CARD_IMG[e.m.cat] || 'field') + '.jpg';
+  document.getElementById('sh').onclick = async () => {
+    try {
+      const file = blob ? new File([blob], 'one-more-light.jpg', {type: 'image/jpeg'}) : null;
+      if (file && navigator.canShare && navigator.canShare({files: [file]})) await navigator.share({files: [file], text: shareText});
+      else if (navigator.share) await navigator.share({title: 'One More Light', text: shareText, url: SITE});
+      else { await navigator.clipboard.writeText(shareText); st('Текст скопирован, его можно вставить куда угодно.'); }
+    } catch (er) { if (er && er.name !== 'AbortError') st('Поделиться не получилось. Можно сохранить картинку или скопировать текст.'); }
+  };
+  document.getElementById('dl').onclick = () => {
+    if (!blob) { st('Картинка ещё собирается, нажмите через секунду.'); return; }
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'one-more-light.jpg'; document.body.appendChild(a); a.click(); a.remove(); st('Если картинка не скачалась, нажмите на неё и удерживайте.'); } catch (er) { st('Нажмите на картинку и удерживайте, чтобы сохранить.'); }
+  };
+  document.getElementById('c').onclick = async () => { try { await navigator.clipboard.writeText(shareText); st('Скопировано.'); } catch (er) { st('Не получилось скопировать.'); } };
   document.getElementById('n').onclick = () => go('final');
 }
 function final() {
