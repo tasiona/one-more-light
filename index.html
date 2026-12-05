@@ -330,17 +330,26 @@ function ep() {
   scr.querySelectorAll('.opt').forEach(b => b.onclick = () => { S.ch[S.i] = +b.dataset.j; go('life', {i: S.i + 1}); });
 }
 function finish() {
-  // последние разы: по одному из семи отрезков жизни, не больше трёх утрат
-  const all = life.eps.map((e, idx) => ({e, idx})).filter(x => x.e.k === 'ep' && x.e.last);
+  // последний раз — это последний раз, когда это действительно случилось:
+  // если в последний раз игрок отказался, настоящий последний раз был раньше
+  const groups = {};
+  life.eps.forEach((e, idx) => { if (e.k === 'ep') (groups[e.m.id] = groups[e.m.id] || []).push({e, idx}); });
+  const all = [];
+  for (const id in groups) {
+    const occ = groups[id], sk = occ[0].e.m.skip || [];
+    const real = occ.filter(x => !sk.includes(S.ch[x.idx] ?? 0)).pop();
+    if (real) all.push({e: real.e, idx: real.idx, loss: occ[occ.length - 1].e.loss});
+  }
+  all.sort((p, q) => p.e.age - q.e.age);
   const out = []; let losses = 0; const bins = 7;
   for (let b = 0; b < bins; b++) {
     const lo = life.L * b / bins, hi = life.L * (b + 1) / bins;
     const c = all.filter(x => x.e.age >= lo && x.e.age < hi && !out.includes(x));
-    const okc = c.filter(x => !x.e.loss || losses < 3);
+    const okc = c.filter(x => !x.loss || losses < 3);
     const p = okc.find(x => x.e.m.need) || okc[0];
-    if (p) { out.push(p); if (p.e.loss) losses++; }
+    if (p) { out.push(p); if (p.loss) losses++; }
   }
-  for (const x of all) { if (out.length >= 7) break; if (!out.includes(x) && (!x.e.loss || losses < 3)) { out.push(x); if (x.e.loss) losses++; } }
+  for (const x of all) { if (out.length >= 7) break; if (!out.includes(x) && (!x.loss || losses < 3)) { out.push(x); if (x.loss) losses++; } }
   out.sort((p, q) => p.e.age - q.e.age);
   go('end', {lasts: out.map(x => ({idx: x.idx}))});
 }
@@ -415,7 +424,15 @@ function card() {
       const top = 60, boxH = H - textH - top - 30, boxW = W - 2 * 70;
       const k = Math.min(boxW / im.naturalWidth, boxH / im.naturalHeight), iw = Math.round(im.naturalWidth * k), ih = Math.round(im.naturalHeight * k);
       const ix = Math.round((W - iw) / 2);
-      x.save(); x.shadowColor = 'rgba(20,35,63,.25)'; x.shadowBlur = 28; x.shadowOffsetY = 10; x.drawImage(im, ix, top, iw, ih); x.restore();
+      // оборванные края: неровный контур вокруг фотографии
+      let sd = (S.seed * 9301 + S.ret * 49297) % 233280 || 1; const rr = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+      const torn = []; const edge = (x0, y0, x1, y1, nx, ny) => { const len = Math.hypot(x1 - x0, y1 - y0), st = Math.max(1, Math.round(len / 7)); let d = rr() * 6;
+        for (let i = 0; i < st; i++) { const t = i / st; d = Math.max(0, Math.min(14, d + (rr() - .5) * 7)); const j = d + (rr() < .08 ? rr() * 8 : 0); torn.push([x0 + (x1 - x0) * t + nx * j, y0 + (y1 - y0) * t + ny * j]); } };
+      edge(ix, top, ix + iw, top, 0, 1); edge(ix + iw, top, ix + iw, top + ih, -1, 0); edge(ix + iw, top + ih, ix, top + ih, 0, -1); edge(ix, top + ih, ix, top, 1, 0);
+      const tp = () => { x.beginPath(); torn.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); };
+      x.save(); x.shadowColor = 'rgba(20,35,63,.22)'; x.shadowBlur = 22; x.shadowOffsetY = 8; tp(); x.fillStyle = '#efece8'; x.fill(); x.restore();
+      x.save(); tp(); x.clip(); x.drawImage(im, ix, top, iw, ih); x.restore();
+      x.save(); tp(); x.strokeStyle = 'rgba(239,236,232,.55)'; x.lineWidth = 2; x.stroke(); x.restore();
       let y = top + ih + Math.round(fs * 1.7);
       x.font = '600 ' + Math.round(fs * .6) + 'px Georgia, serif'; x.fillStyle = '#4c5f80'; x.textAlign = 'left';
       x.fillText(t[0].split('').join(' '), L, y); y += Math.round(fs * 1.5);
