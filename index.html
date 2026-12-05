@@ -393,8 +393,8 @@ function why() {
   document.getElementById('n').onclick = () => go('card');
 }
 const SITE = 'https://onemorelight-game.vercel.app';
-const FAMILY = ['winter', 'walk', 'fire', 'reading', 'father'], WIDE = ['dandelion', 'dance', 'dandelion'];
-const CARD_IMG = {'Детство': FAMILY, 'Родители': FAMILY, 'Родительство': FAMILY, 'Отпуск': ['fire', 'dance', 'dandelion'], 'Праздники': ['walk', 'dandelion', 'dance']};
+const FAMILY = ['winter', 'walk', 'fire', 'reading', 'father'], WIDE = ['glade', 'dance', 'glade'];
+const CARD_IMG = {'Детство': FAMILY, 'Родители': FAMILY, 'Родительство': FAMILY, 'Отпуск': ['fire', 'dance', 'glade'], 'Праздники': ['walk', 'glade', 'dance']};
 function card() {
   const e = life.eps[S.ret], g = life.g === 'f';
   seedRng(S.seed + 7); const days = life.L * 365 + Math.floor(life.L / 4) + ri(0, 364);
