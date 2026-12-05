@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>One More Light</title>
+<meta name="description" content="Из всех прожитых дней — в какой бы ты вернулся? Симулятор одной обыкновенной жизни.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://onemorelight-game.vercel.app/">
+<meta property="og:title" content="One More Light">
+<meta property="og:description" content="Из всех прожитых дней — в какой бы ты вернулся? Симулятор одной обыкновенной жизни.">
+<meta property="og:image" content="https://onemorelight-game.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://onemorelight-game.vercel.app/og.jpg">
 <style>
 /* VOICE  тихо, как дневник, который читают ночью
    IDEA   нить жизни: тонкая линия лет, на которой остаются точки прожитых дней
@@ -358,7 +368,8 @@ function card() {
   const t = ['ONE MORE LIGHT', 'Из ' + days.toLocaleString('ru-RU') + (days % 10 === 1 && days % 100 !== 11 ? ' прожитого дня' : ' прожитых дней') + ' я решил' + (g ? 'а' : '') + ' вернуться в один.', wasAge(e.age) + ' ' + R(e.m.card), 'А в какой день вернулся бы ты?'];
   const shareText = t.slice(1).join('\n\n') + '\n\n' + SITE;
   scr.innerHTML = '<img class="cardimg" id="ci" alt="Карточка One More Light: ' + esc(t[2]) + '">'
-    + '<div class="row"><button class="go" id="sh">Поделиться</button><button class="lnk" id="dl">Сохранить картинку</button><button class="lnk" id="c">Скопировать текст</button></div>'
+    + '<div class="row"><button class="go" id="sh">Поделиться</button><button class="go" id="shi">Отправить картинку</button></div>'
+    + '<div class="row"><button class="lnk" id="dl">Сохранить картинку</button><button class="lnk" id="c">Скопировать текст</button></div>'
     + '<p class="note" id="st"></p><div style="margin-top:18px"><button class="go" id="n">Дальше</button></div>';
   const st = m => { document.getElementById('st').textContent = m; };
   let blob = null;
@@ -392,13 +403,22 @@ function card() {
     } catch (er) { st('Картинку собрать не получилось, но текстом поделиться можно.'); }
   };
   im.src = 'img/' + (CARD_IMG[e.m.cat] || 'dandelion') + '.jpg';
+  const bodyText = t.slice(1).join('\n\n');
+  // ссылка с текстом: в мессенджерах это одно сообщение с превью-картинкой и кликабельной ссылкой
   document.getElementById('sh').onclick = async () => {
     try {
+      if (navigator.share) await navigator.share({title: 'One More Light', text: bodyText, url: SITE});
+      else { await navigator.clipboard.writeText(shareText); st('Текст со ссылкой скопирован, его можно вставить куда угодно.'); }
+    } catch (er) { if (er && er.name !== 'AbortError') st('Поделиться не получилось. Можно скопировать текст.'); }
+  };
+  // картинка: текст со ссылкой заранее кладём в буфер, чтобы вставить его подписью
+  document.getElementById('shi').onclick = async () => {
+    try { navigator.clipboard && navigator.clipboard.writeText(shareText).catch(() => {}); } catch (e) {}
+    try {
       const file = blob ? new File([blob], 'one-more-light.jpg', {type: 'image/jpeg'}) : null;
-      if (file && navigator.canShare && navigator.canShare({files: [file]})) await navigator.share({files: [file], text: shareText});
-      else if (navigator.share) await navigator.share({title: 'One More Light', text: shareText, url: SITE});
-      else { await navigator.clipboard.writeText(shareText); st('Текст скопирован, его можно вставить куда угодно.'); }
-    } catch (er) { if (er && er.name !== 'AbortError') st('Поделиться не получилось. Можно сохранить картинку или скопировать текст.'); }
+      if (file && navigator.canShare && navigator.canShare({files: [file]})) { st('Текст со ссылкой скопирован: вставьте его подписью к картинке.'); await navigator.share({files: [file]}); }
+      else st('Отправка картинки здесь не поддерживается. Сохраните её и отправьте вручную.');
+    } catch (er) { if (er && er.name !== 'AbortError') st('Не получилось. Можно сохранить картинку.'); }
   };
   document.getElementById('dl').onclick = () => {
     if (!blob) { st('Картинка ещё собирается, нажмите через секунду.'); return; }
