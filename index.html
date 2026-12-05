@@ -233,12 +233,12 @@ function genLife(seed, g) {
     const ages = n === 2 ? [x.a, x.b] : [x.a, Math.round(x.a + len / 2), x.b];
     ages.forEach((age, i) => {
       const ti = i === n - 1 ? x.m.t.length - 1 : Math.min(i, x.m.t.length - 2);
-      eps.push({k: 'ep', m: x.m, age, mon: x.m.mon ? pick(x.m.mon) : ri(0, 11), ti, last: i === n - 1, loss: x.loss && i === n - 1});
+      eps.push({k: 'ep', m: x.m, age, mon: x.m.mon === 'bday' ? w.bm : x.m.mon ? pick(x.m.mon) : ri(0, 11), ti, last: i === n - 1, loss: x.loss && i === n - 1});
     });
   }
   // вехи
-  const ms = (age, text) => age < L && eps.push({k: 'ms', age, mon: ri(0, 11), text});
-  ms(7, 'Первое сентября. Ты идёшь в первый класс с букетом, который больше тебя.');
+  const ms = (age, text, mon) => age < L && eps.push({k: 'ms', age, mon: mon ?? ri(0, 11), text});
+  ms(7, 'Первое сентября. Ты идёшь в первый класс с букетом, который больше тебя.', 8);
   ms(w.G, '{SEASON} не стало бабушки.');
   if (w.moved) ms(17, 'Ты уезжаешь в город учиться. Сумка, коробка с книгами и ключ от родительского дома, который ты почему-то не отдаёшь.');
   else if (w.rural) ms(19, 'Ты переезжаешь в свой дом через две улицы от родителей. Мама всё равно каждый вечер зовёт ужинать.');
