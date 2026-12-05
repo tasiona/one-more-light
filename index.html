@@ -11,8 +11,8 @@
    COLOUR  ночной синий цианотипии, бумажная белизна текста, тёплый свет для памяти
    TYPE    Georgia для текста жизни, системный шрифт для подписей и кнопок
    LAYOUT  одна колонка до 640px; на телефоне то же самое, нить остаётся наверху */
-:root{color-scheme:dark;--bg:#0e1b34;--ink:#f1ece0;--mute:#9eabc3;--line:#263a5c;--edge:#34496f;--acc:#ebe5d6;--glow:#f6e7c8;--card:#16264a;--btnInk:#0e1b34;--hov:#20345c;--act:#294068;--ring:#9eabc3;--glass:rgba(14,27,52,.72);--dand:.72}
-html[data-tone=light]{color-scheme:light;--bg:#f4ede0;--ink:#15233f;--mute:#5f6b80;--line:#dccfb9;--edge:#cdbfa6;--acc:#15233f;--glow:#9b5a28;--card:#ece3d3;--btnInk:#f4ede0;--hov:#e3d7c2;--act:#d8c9b0;--ring:#15233f;--glass:rgba(244,237,224,.85);--dand:.7}
+:root{color-scheme:dark;--bg:#12203b;--ink:#f1ece0;--mute:#9eabc3;--line:#263a5c;--edge:#34496f;--acc:#e6e8ec;--glow:#c9d8ee;--card:#16264a;--btnInk:#0e1b34;--hov:#20345c;--act:#294068;--ring:#9eabc3;--glass:rgba(14,27,52,.72);--dand:.72}
+html[data-tone=light]{color-scheme:light;--bg:#f1ece6;--ink:#15233f;--mute:#5b6678;--line:#d6d4d0;--edge:#c4c6ca;--acc:#15233f;--glow:#2f4a7a;--card:#e5e3df;--btnInk:#f1ece6;--hov:#dddcdb;--act:#d1d2d6;--ring:#15233f;--glass:rgba(238,235,230,.85);--dand:.7}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.62 Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -62,6 +62,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .epi{margin:0 0 30px;text-align:center}
 .epi blockquote{margin:0 0 8px;font-style:italic;font-size:clamp(18px,2.4vw,20px);line-height:1.5;color:var(--glow);text-wrap:balance}
 .epi figcaption{font:13px/1.4 system-ui,sans-serif;color:var(--mute)}
+html[data-tone=light] .cover{filter:none}
 .big{font-size:clamp(30px,6vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px;font-weight:400;text-wrap:balance}
 </style>
 <div class="ctrls"><button class="tone" id="tb">Светлая тема</button><button class="mus" id="mb" aria-label="Музыка">Музыка: вкл</button></div>
@@ -253,7 +254,7 @@ const go = (screen, extra) => { Object.assign(S, extra || {}, {screen}); show();
 
 function intro() {
   drawThread('off');
-  scr.innerHTML = '<img class="cover fade" id="cv" src="' + (tone === 'light' ? 'cover-light.jpg' : 'cover.jpg') + '" alt="One More Light: одуванчик, семена улетают в ночное небо. Последние разы случаются незаметно">' + '<figure class="epi fade" style="animation-delay:.4s"><blockquote>Зорко одно лишь сердце. Самого главного глазами не увидишь.</blockquote><figcaption>Антуан де Сент-Экзюпери, «Маленький принц», перевод Норы Галь</figcaption></figure>' + '<div class="lines">' + ['В твоей жизни будет много первых разов.','Ты будешь ждать их, готовиться к ним, запоминать даты.','Но последних разов будет не меньше.','И почти ни об одном из них ты не узнаешь заранее.']
+  scr.innerHTML = '<img class="cover fade" id="cv" src="' + (tone === 'light' ? 'cover-light.jpg' : 'cover.jpg') + '" alt="One More Light: одуванчик, семена улетают в ночное небо. «Зорко одно лишь сердце. Самого главного глазами не увидишь». Антуан де Сент-Экзюпери, перевод Норы Галь">' + '<div class="lines">' + ['В твоей жизни будет много первых разов.','Ты будешь ждать их, готовиться к ним, запоминать даты.','Но последних разов будет не меньше.','И почти ни об одном из них ты не узнаешь заранее.']
     .map((l, i) => '<p class="fade" style="animation-delay:' + (0.8 + i * 1.1) + 's">' + l + '</p>').join('') + '</div>'
     + '<div class="fade" style="animation-delay:5.4s;margin-top:22px;text-align:center"><button class="go" id="b" style="min-width:200px">Жить</button></div>'
     + '<p class="note fade" style="animation-delay:5.8s;margin-top:18px;text-align:center">Художественная симуляция, около 6–7 минут. В истории встречаются утраты и расставания.</p>'
