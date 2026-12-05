@@ -177,6 +177,8 @@ function genLife(seed, g) {
   const used = new Set();
   const L = ri(76, 91);
   const w = {g, L, city: pick(CITIES), bm: ri(0, 11)};
+  w.rural = w.city === 'Село' || w.city === 'Деревня';
+  w.moved = w.rural && rnd() < .7;
   w.G = ri(12, 32);
   w.dadD = Math.min(ri(46, 74), L - 3);
   w.momD = Math.min(ri(52, 80), L - 2);
@@ -196,8 +198,10 @@ function genLife(seed, g) {
     if (m.need === 'sib' && !w.sib) continue;
     if (m.need === 'child' && !w.child) continue;
     if (m.need === 'gc' && !w.gc) continue;
+    if (w.rural && (m.tag === 'dacha' || m.tag === 'urbanHome')) continue;
+    if (w.rural && !w.moved && m.tag === 'city') continue;
     const off = m.rel === 'p' ? w.partner.P : m.need === 'child' ? w.child.C : m.need === 'gc' ? w.gc.GC : 0;
-    const a = off + m.from; let b = Math.min(off + m.to, L - 1); const nat = b; let loss = false;
+    const a = (w.moved && m.tag === 'city') ? Math.max(18, off + m.from) : off + m.from; let b = Math.min(off + m.to, L - 1); const nat = b; let loss = false;
     const e = ends[m.need];
     if (e !== undefined && e - 1 < b) { b = e - 1; loss = e < L; }
     if (b - a < 1 || a < 0) continue;
@@ -225,7 +229,9 @@ function genLife(seed, g) {
   const ms = (age, text) => age < L && eps.push({k: 'ms', age, mon: ri(0, 11), text});
   ms(7, 'Первое сентября. Ты идёшь в первый класс с букетом, который больше тебя.');
   ms(w.G, '{SEASON} не стало бабушки.');
-  ms(18, 'Ты уезжаешь из родительского дома. Сумка, коробка с книгами и ключ, который ты почему-то не отдаёшь.');
+  if (w.moved) ms(17, 'Ты уезжаешь в город учиться. Сумка, коробка с книгами и ключ от родительского дома, который ты почему-то не отдаёшь.');
+  else if (w.rural) ms(19, 'Ты переезжаешь в свой дом через две улицы от родителей. Мама всё равно каждый вечер зовёт ужинать.');
+  else ms(18, 'Ты уезжаешь из родительского дома. Сумка, коробка с книгами и ключ, который ты почему-то не отдаёшь.');
   ms(w.partner.P, 'Ты с кем-то знакомишься. Сначала это совсем обычный вечер.');
   if (w.child) ms(w.child.C, 'Рождается {c:сын|дочь}.');
   ms(w.dadD, '{SEASON} не стало папы.');
