@@ -351,7 +351,7 @@ function why() {
   document.getElementById('n').onclick = () => go('card');
 }
 const SITE = 'https://onemorelight-game.vercel.app';
-const CARD_IMG = {'Детство':'winter','Родители':'winter','Места':'winter','Праздники':'winter','Дружба':'fire','Отпуск':'fire','Свобода':'fire','Мечты':'fire','Спорт':'fire','Тело':'fire','Любовь':'reading','Родительство':'reading','Привычки':'reading','Ощущения':'reading'};
+const CARD_IMG = {'Детство':'winter','Родители':'fire','Родительство':'reading'};
 function card() {
   const e = life.eps[S.ret], g = life.g === 'f';
   seedRng(S.seed + 7); const days = life.L * 365 + Math.floor(life.L / 4) + ri(0, 364);
@@ -367,31 +367,31 @@ function card() {
     try {
       const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       const x = cv.getContext('2d');
-      x.fillStyle = '#efe6d6'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#efece8'; x.fillRect(0, 0, W, H);
       const L = 90, maxW = W - 2 * L;
       const lines = (s, font) => { x.font = font; const out = []; let line = ''; for (const w of s.split(' ')) { if (x.measureText(line + ' ' + w).width > maxW && line) { out.push(line); line = w; } else line += (line ? ' ' : '') + w; } out.push(line); return out; };
       // текст под картинкой: подбираем размер так, чтобы картинке осталось не меньше 55% высоты
       let fs = 40, blocks, textH;
       for (;;) {
         const lh = Math.round(fs * 1.36), f = fs + 'px Georgia, serif', fi = 'italic ' + (fs - 3) + 'px Georgia, serif';
-        blocks = [[lines(t[1], f), f, lh, '#3a2714'], [lines(t[2], f), f, lh, '#3a2714'], [lines(t[3], fi), fi, lh, '#7a5636']];
+        blocks = [[lines(t[1], f), f, lh, '#15233f'], [lines(t[2], f), f, lh, '#15233f'], [lines(t[3], fi), fi, lh, '#3d5480']];
         textH = blocks.reduce((a, b) => a + b[0].length * b[2], 0) + 2 * Math.round(fs * .5) + Math.round(fs * 1.6) + 90;
         if (textH < H * .42 || fs <= 28) break; fs -= 2;
       }
       const top = 60, boxH = H - textH - top - 30, boxW = W - 2 * 70;
       const k = Math.min(boxW / im.naturalWidth, boxH / im.naturalHeight), iw = Math.round(im.naturalWidth * k), ih = Math.round(im.naturalHeight * k);
       const ix = Math.round((W - iw) / 2);
-      x.save(); x.shadowColor = 'rgba(60,40,20,.28)'; x.shadowBlur = 28; x.shadowOffsetY = 10; x.drawImage(im, ix, top, iw, ih); x.restore();
+      x.save(); x.shadowColor = 'rgba(20,35,63,.25)'; x.shadowBlur = 28; x.shadowOffsetY = 10; x.drawImage(im, ix, top, iw, ih); x.restore();
       let y = top + ih + Math.round(fs * 1.7);
-      x.font = '600 ' + Math.round(fs * .6) + 'px Georgia, serif'; x.fillStyle = '#8a6a48'; x.textAlign = 'left';
+      x.font = '600 ' + Math.round(fs * .6) + 'px Georgia, serif'; x.fillStyle = '#4c5f80'; x.textAlign = 'left';
       x.fillText(t[0].split('').join(' '), L, y); y += Math.round(fs * 1.5);
       for (const [ls, font, lh, col] of blocks) { x.font = font; x.fillStyle = col; for (const l of ls) { x.fillText(l, L, y); y += lh; } y += Math.round(fs * .5); }
-      x.font = Math.round(fs * .55) + 'px Georgia, serif'; x.fillStyle = '#9a7a58'; x.fillText(SITE.replace('https://', ''), L, H - 40);
+      x.font = Math.round(fs * .55) + 'px Georgia, serif'; x.fillStyle = '#6b7a92'; x.fillText(SITE.replace('https://', ''), L, H - 40);
       document.getElementById('ci').src = cv.toDataURL('image/jpeg', .9);
       cv.toBlob(b => { blob = b; }, 'image/jpeg', .9);
     } catch (er) { st('Картинку собрать не получилось, но текстом поделиться можно.'); }
   };
-  im.src = 'img/' + (CARD_IMG[e.m.cat] || 'reading') + '.jpg';
+  im.src = 'img/' + (CARD_IMG[e.m.cat] || 'dandelion') + '.jpg';
   document.getElementById('sh').onclick = async () => {
     try {
       const file = blob ? new File([blob], 'one-more-light.jpg', {type: 'image/jpeg'}) : null;
@@ -530,7 +530,7 @@ function flyAway(el, delay) {
   an.onfinish = () => f.remove();
 }
 function updDand(animate) {
-  dand.classList.toggle('off', S.screen === 'lib' || S.screen === 'intro');
+  dand.classList.toggle('off', ['lib', 'intro', 'pick', 'ret', 'why', 'card', 'final'].includes(S.screen));
   const total = seeds.length;
   let target = total;
   if (S.screen === 'life' && life && life.eps[S.i]) {
