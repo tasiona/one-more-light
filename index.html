@@ -255,7 +255,17 @@ function genLife(seed, g) {
   if (w.gc) ms(w.gc.GC, '{child} звонит рано утром: у тебя родил{gc:ся внук|ась внучка}.');
   ms(63, 'Последний рабочий день. Ты уносишь домой кружку и кактус с подоконника.');
   if (w.partner.end < L) ms(w.partner.end, '{SEASON} не стало {p:мужа|жены}.');
-  eps.sort((p, q) => p.age - q.age || (p.k === 'ms' ? 0 : 1) - (q.k === 'ms' ? 0 : 1) || p.mon - q.mon);
+  // внутри одного года события идут по месяцам: знакомство раньше сцен с любимым, рождение раньше сцен с ребёнком,
+  // переезд из родительского дома позже детских сцен того же года
+  const msAt = t => eps.find(x => x.k === 'ms' && x.text.startsWith(t));
+  const before = (t, ok) => { const e = msAt(t); if (!e) return; const ms = eps.filter(x => x.k === 'ep' && x.age === e.age && ok(x.m)).map(x => x.mon); if (ms.length) e.mon = Math.min(e.mon, ...ms); };
+  const after = (t, ok) => { const e = msAt(t); if (!e) return; const ms = eps.filter(x => x.k === 'ep' && x.age === e.age && ok(x.m)).map(x => x.mon); if (ms.length) e.mon = Math.max(e.mon, ...ms); };
+  before('Ты с кем-то знакомишься', m => m.rel === 'p' || m.need === 'partner');
+  before('Рождается', m => m.need === 'child');
+  before('{child} звонит рано утром', m => m.need === 'gc');
+  after('Ты уезжаешь', m => m.from < 17);
+  after('Ты переезжаешь в свой дом', m => m.from < 17);
+  eps.sort((p, q) => p.age - q.age || p.mon - q.mon || (p.k === 'ms' ? 0 : 1) - (q.k === 'ms' ? 0 : 1));
   w.eps = eps;
   return w;
 }
@@ -369,7 +379,7 @@ function end() {
     + '<p class="meta"><span>Твои последние разы</span></p>'
     + '<ul class="lasts">' + S.lasts.map((x, j) => '<li class="fade" style="animation-delay:' + (.6 + j * .9) + 's">' + lastItem(x) + '</li>').join('') + '</ul>'
     + '<p class="txt ms fade" style="animation-delay:' + (1 + S.lasts.length * .9) + 's">В те дни ты ещё не знал' + (g ? 'а' : '') + ', что они были последними.</p>'
-    + '<div class="fade" style="animation-delay:' + (2 + S.lasts.length * .9) + 's" class="c"><button class="go" id="b">Вернуться в один день</button></div>';
+    + '<div class="fade c" style="animation-delay:' + (2 + S.lasts.length * .9) + 's"><button class="go" id="b">Вернуться в один день</button></div>';
   document.getElementById('b').onclick = () => go('pick');
 }
 function pickDay() {
@@ -384,7 +394,7 @@ function ret() {
   const lines = [R(e.m.t[e.ti])].concat(R(e.m.back).match(/[^.!?…]+[.!?…»]+/g) || [R(e.m.back)]);
   scr.innerHTML = '<div class="meta"><span>' + MON[e.mon] + ' · ' + yrs(e.age) + '</span><span></span></div><div class="lines">'
     + lines.map((l, i) => '<p class="fade" style="animation-delay:' + (i * 2.6) + 's;animation-duration:2s">' + esc(l.trim()) + '</p>').join('') + '</div>'
-    + '<div class="fade" style="animation-delay:' + (lines.length * 2.6 + 1.5) + 's;margin-top:26px" class="c"><button class="go" id="b">Побыть здесь ещё немного</button></div>';
+    + '<div class="fade c" style="animation-delay:' + (lines.length * 2.6 + 1.5) + 's;margin-top:26px"><button class="go" id="b">Побыть здесь ещё немного</button></div>';
   document.getElementById('b').onclick = () => go('why');
 }
 function why() {
@@ -405,7 +415,7 @@ function card() {
   scr.innerHTML = '<img class="cardimg" id="ci" alt="Карточка One More Light: ' + esc(t[2]) + '">'
     + '<div class="row c"><button class="go" id="sh">Поделиться</button><button class="go" id="shi">Отправить картинку</button></div>'
     + '<div class="row c"><button class="lnk" id="dl">Сохранить картинку</button><button class="lnk" id="c">Скопировать текст</button></div>'
-    + '<p class="note c" id="st"></p><div style="margin-top:18px" class="c"><button class="go" id="n">Дальше</button></div>';
+    + '<p class="note c" id="st"></p><div class="c" style="margin-top:18px"><button class="go" id="n">Дальше</button></div>';
   const st = m => { document.getElementById('st').textContent = m; };
   let blob = null;
   const im = new Image();
@@ -477,7 +487,7 @@ function final() {
   thr.classList.add('hide');
   scr.innerHTML = '<div class="lines">' + ['Эта жизнь была вымышленной.', 'Твоя настоящая жизнь продолжается.', 'И сегодня в ней тоже происходит что-то, чего однажды больше не будет.']
     .map((l, i) => '<p class="fade" style="animation-delay:' + (i * 1.6) + 's">' + l + '</p>').join('') + '</div>'
-    + '<div class="fade" style="animation-delay:5.4s;margin-top:22px" class="c"><button class="go" id="b">Вернуться к своей жизни</button></div>'
+    + '<div class="fade c" style="animation-delay:5.4s;margin-top:22px"><button class="go" id="b">Вернуться к своей жизни</button></div>'
     + '<div class="blackout" id="bo"><p class="bye" id="bye">Эту вкладку можно закрыть.</p></div>';
   document.getElementById('b').onclick = () => {
     ended = true;
